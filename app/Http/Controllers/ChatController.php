@@ -11,20 +11,20 @@ use Illuminate\View\View;
 
 class ChatController extends Controller
 {
-public function index(Request $request): View
-{
-    $user = $request->user();
-
-    $chat = $user->chats()->latest()->first();
-    $messages = $chat ? $chat->detailChats()->with('pengirim')->orderBy('id')->get() : collect();
-
-    return view('chat', [
-        'chat' => $chat,
-        'messages' => $messages,
-        'initialMessages' => $this->formatMessages($messages, $user->id),
-        'prefill' => $request->query('pesan', ''),
-    ]);
-}
+    public function index(Request $request): View
+    {
+        $user = $request->user();
+    
+        $chat = $user->chats()->latest()->first();
+        $messages = $chat ? $chat->detailChats()->with('pengirim')->orderBy('id')->get() : collect();
+    
+        return view('chat', [
+            'chat' => $chat,
+            'messages' => $messages,
+            'initialMessages' => $this->formatMessages($messages, $user->id),
+            'prefill' => $request->query('pesan', ''),
+        ]);
+    }
 
     private function formatMessages($messages, int $userId)
     {
@@ -35,6 +35,23 @@ public function index(Request $request): View
             'pesan' => $m->pesan,
             'waktu' => $m->created_at->format('d M Y, H:i'),
         ])->values()->all();
+    }
+
+    public function unreadCount(Request $request): JsonResponse
+    {
+        $user = $request->user();
+        $user->update(['last_seen_at' => now()]);
+
+        $chat = $user->chats()->latest()->first();
+
+        $count = $chat
+            ? $chat->detailChats()
+                ->where('dibaca', false)
+                ->where('pengirim_id', '!=', $user->id)
+                ->count()
+            : 0;
+
+        return response()->json(['unread' => $count]);
     }
 
     public function poll(Request $request): JsonResponse

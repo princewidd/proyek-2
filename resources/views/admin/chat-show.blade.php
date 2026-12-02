@@ -122,8 +122,14 @@
                 scrollToBottom() {
                     this.$nextTick(() => {
                         const box = document.getElementById('chatBox');
-                        box.scrollTop = box.scrollHeight;
+                        if (box) box.scrollTop = box.scrollHeight;
                     });
+                },
+
+                isNearBottom() {
+                    const box = document.getElementById('chatBox');
+                    if (!box) return true;
+                    return (box.scrollHeight - box.scrollTop - box.clientHeight) < 80;
                 },
 
                 async poll() {
@@ -133,9 +139,16 @@
                         });
                         if (!res.ok) return;
                         const data = await res.json();
+
+                        const hadNewMessages = data.messages.length > this.messages.length;
+                        const shouldScroll = hadNewMessages && this.isNearBottom();
+
                         this.pelangganOnline = data.pelanggan_online;
                         this.messages = data.messages;
-                        this.scrollToBottom();
+
+                        if (shouldScroll) {
+                            this.scrollToBottom();
+                        }
                     } catch (e) {
                         // diam saja, poll berikutnya
                     }

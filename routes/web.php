@@ -47,6 +47,9 @@ Route::middleware('auth')->group(function () {
     Route::get('/chat', [ChatController::class, 'index'])
         ->name('chat');
 
+    Route::get('/chat/unread-count', [ChatController::class, 'unreadCount'])
+        ->name('chat.unread');
+
     Route::get('/chat/poll', [ChatController::class, 'poll'])
         ->name('chat.poll');
 
@@ -84,6 +87,9 @@ Route::middleware(['auth', 'verified', 'admin'])->group(function () {
 
     Route::get('/admin/chat', [ChatAdminController::class, 'index'])
         ->name('admin.chat');
+
+    Route::get('/admin/chat/unread-count', [ChatAdminController::class, 'unreadCount'])
+        ->name('admin.chat.unread');
 
     Route::get('/admin/chat/{chat}', [ChatAdminController::class, 'show'])
         ->name('admin.chat.show');

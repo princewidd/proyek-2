@@ -34,10 +34,71 @@
                         <a href="{{ route('register') }}" class="hidden sm:inline-block text-sm bg-white text-[#1e2a44] font-medium px-4 py-1.5 rounded-full hover:bg-white/90">Daftar</a>
                     @endguest
                     @if (auth()->check() && auth()->user()->role !== 'admin')
-                        <a href="{{ route('chat') }}" class="text-white/90 hover:text-white transition" title="Chat CS">
+                        <a href="{{ route('chat') }}"
+                           x-data="{
+                               unread: 0,
+                               init() {
+                                   this.check();
+                                   setInterval(() => this.check(), 3000);
+                               },
+                               async check() {
+                                   try {
+                                       const res = await fetch('{{ route('chat.unread') }}', { headers: { 'Accept': 'application/json' } });
+                                       if (res.ok) {
+                                           const data = await res.json();
+                                           this.unread = data.unread;
+                                       }
+                                   } catch (e) {}
+                               }
+                           }"
+                           class="relative text-white/90 hover:text-white transition p-1"
+                           title="Chat CS">
                             <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                                 <path d="M8 12h8M8 9h8m-9.5 11L4 21V5a2 2 0 012-2h12a2 2 0 012 2v12a2 2 0 01-2 2H6.5z"/>
                             </svg>
+                            <span x-show="unread > 0"
+                                  x-cloak
+                                  x-text="unread > 99 ? '99+' : unread"
+                                  class="absolute -top-1 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[10px] font-bold flex items-center justify-center shadow">
+                            </span>
+                        </a>
+                    @endif
+
+                    @if (auth()->check() && auth()->user()->role === 'admin')
+                        <a href="{{ route('admin.chat') }}" title="Inbox Chat"
+                           x-data="{
+                               unread: 0,
+                               init() {
+                                   this.check();
+                                   setInterval(() => this.check(), 3000);
+                               },
+                               async check() {
+                                   try {
+                                       const res = await fetch('{{ route('admin.chat.unread') }}', { headers: { 'Accept': 'application/json' } });
+                                       if (res.ok) {
+                                           const data = await res.json();
+                                           this.unread = data.unread;
+                                       }
+                                   } catch (e) {}
+                               }
+                           }"
+                           class="relative text-white/90 hover:text-white transition p-1">
+                            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M8 12h8M8 9h8m-9.5 11L4 21V5a2 2 0 012-2h12a2 2 0 012 2v12a2 2 0 01-2 2H6.5z"/>
+                            </svg>
+                            <span x-show="unread > 0"
+                                  x-cloak
+                                  x-text="unread > 99 ? '99+' : unread"
+                                  class="absolute -top-1 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[10px] font-bold flex items-center justify-center shadow">
+                            </span>
+                        </a>
+
+                        <a href="{{ route('dashboard') }}" class="hidden sm:inline-flex items-center justify-center gap-1 px-3 py-1.5 rounded-full bg-[#f5a844] text-[#1e2a44] text-sm font-bold hover:bg-[#f5b867] transition" title="Tambah Listing">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"></path></svg>
+                            <span>Add</span>
+                        </a>
+                        <a href="{{ route('dashboard') }}" class="sm:hidden inline-flex items-center justify-center gap-1 px-3 py-1.5 rounded-full bg-[#f5a844] text-[#1e2a44] font-bold hover:bg-[#f5b867] transition" title="Tambah Listing">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"></path></svg>
                         </a>
                     @endif
                     @if (auth()->check() && auth()->user()->role === 'admin')

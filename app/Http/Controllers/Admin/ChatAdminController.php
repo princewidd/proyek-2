@@ -54,6 +54,19 @@ class ChatAdminController extends Controller
         ]);
     }
 
+    public function unreadCount(Request $request): JsonResponse
+    {
+        $user = $request->user();
+        $user->update(['last_seen_at' => now()]);
+
+        $count = DetailChat::where('dibaca', false)
+            ->where('pengirim_id', '!=', $user->id)
+            ->whereHas('chat', fn ($q) => $q->where('admin_id', $user->id)->orWhereNull('admin_id'))
+            ->count();
+
+        return response()->json(['unread' => $count]);
+    }
+
     public function poll(Request $request, Chat $chat): JsonResponse
     {
         abort_if($chat->admin_id !== $request->user()->id && $chat->admin_id !== null, 403);

@@ -67,7 +67,7 @@
                                     @endif
                                 </div>
                                 <p class="text-xs text-gray-500 truncate mt-0.5">
-                                    {{ $c->detailChats->last()?->pesan ?? 'Belum ada pesan' }}
+                                    {{ $c->detailChats->first()?->pesan ?? 'Belum ada pesan' }}
                                 </p>
                             </div>
                             <div class="text-right shrink-0 space-y-1">
