@@ -133,60 +133,78 @@
             </nav>
 
             <!-- TABS -->
-            <div class="flex gap-3">
+            <div class="flex gap-1.5">
                 <a href="{{ route('game.show', $slug) }}"
-                   class="inline-flex items-center gap-2 px-4 py-2 rounded-md text-xs sm:text-sm font-semibold bg-[#1e2a44] text-white transition">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
-                        <circle cx="12" cy="12" r="9"/><circle cx="12" cy="9.5" r="3"/><path d="M5.5 19c1.5-3.5 4-5 6.5-5s5 1.5 6.5 5"/>
-                    </svg>
+                   class="px-3 py-1.5 rounded-md text-xs sm:text-sm font-semibold transition border border-transparent bg-[#1e2a44] text-white">
                     Account
                 </a>
                 <a href="{{ route('game.show', ['slug' => $slug, 'tab' => 'joki']) }}"
-                   class="inline-flex items-center gap-2 px-4 py-2 rounded-md text-xs sm:text-sm font-semibold bg-[#9096a5] text-white hover:bg-[#7d8393] transition">
+                   class="px-3 py-1.5 rounded-md text-xs sm:text-sm font-semibold transition border border-transparent bg-[#1e2a44]/60 text-white hover:bg-[#1e2a44]/90">
                     Service Piloting
                 </a>
             </div>
 
             <!-- DETAIL PRODUK -->
-            <section class="grid grid-cols-1 lg:grid-cols-[minmax(0,560px)_minmax(0,1fr)] gap-6 lg:gap-10 pb-10">
-                <!-- MEDIA -->
-                <div class="relative rounded-lg overflow-hidden bg-[#172038] aspect-[745/700] lg:mx-0 mx-auto w-full lg:w-auto max-w-[560px]">
-                    @if ($akunGame->gambar_url)
-                        <img src="{{ $akunGame->gambar_url }}" alt="{{ $akunGame->judul }}" class="w-full h-full object-cover">
-                    @else
-                        <div class="w-full h-full flex items-center justify-center text-white/40 text-sm font-semibold">AKUN</div>
-                    @endif
-                    @if ($akunGame->deskripsi)
-                        <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/55 to-transparent p-4 sm:p-5 pt-12">
-                            <p class="text-white text-sm sm:text-lg leading-relaxed">{{ $akunGame->deskripsi }}</p>
-                        </div>
-                    @endif
+            <section class="grid grid-cols-1 lg:grid-cols-[minmax(0,560px)_minmax(0,1fr)] gap-6 lg:gap-10 items-start pb-10">
+                <!-- KOLOM KIRI: GAMBAR + CARD DESKRIPSI DI BAWAHNYA -->
+                <div class="space-y-4 w-full max-w-[560px] mx-auto lg:mx-0">
+                    <!-- MEDIA -->
+                    <div class="rounded-lg overflow-hidden bg-[#172038] aspect-[745/700]">
+                        @if ($akunGame->gambar_url)
+                            <img src="{{ $akunGame->gambar_url }}" alt="{{ $akunGame->judul }}" class="w-full h-full object-cover">
+                        @else
+                            <div class="w-full h-full flex items-center justify-center text-white/40 text-sm font-semibold">AKUN</div>
+                        @endif
+                    </div>
+
+                    <!-- CARD DESKRIPSI AKUN -->
+                    <div class="rounded-lg bg-[#1e2a44] p-5 sm:p-6 text-white">
+                        <h2 class="text-base sm:text-lg font-semibold border-b border-white/15 pb-3 mb-3">
+                            Deskripsi Akun
+                        </h2>
+                        <p class="text-white/80 text-xs sm:text-sm leading-relaxed whitespace-pre-line">
+                            {{ $akunGame->deskripsi ?: 'Belum ada deskripsi untuk akun ini.' }}
+                        </p>
+                    </div>
                 </div>
 
-                <!-- KARTU PRODUK -->
-                <aside class="rounded-lg bg-[#1e2a44] p-5 sm:p-6 h-max">
-                    <h1 class="text-white text-lg sm:text-2xl font-medium leading-snug">{{ $akunGame->judul }}</h1>
-                    @if ($akunGame->deskripsi)
-                        <p class="text-white/70 text-xs sm:text-sm leading-relaxed mt-3">{{ $akunGame->deskripsi }}</p>
-                    @endif
-                    <p class="text-white text-xl sm:text-3xl font-medium mt-5">Rp {{ number_format($akunGame->harga, 0, ',', '.') }}</p>
-
-                    <div class="flex items-center gap-4 mt-4">
-                        <button type="button" class="shrink-0 w-14 h-11 grid place-items-center rounded-md bg-white text-[#1e2a44] hover:bg-gray-200 transition" title="Chat penjual">
-                            <svg class="w-6 h-6" viewBox="0 0 30 30" fill="currentColor" aria-hidden="true">
-                                <path d="M5 4h20a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H12l-7 5v-5a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3z"/>
-                                <circle cx="10" cy="13" r="1.8" fill="#fff"/>
-                                <circle cx="15" cy="13" r="1.8" fill="#fff"/>
-                                <circle cx="20" cy="13" r="1.8" fill="#fff"/>
-                            </svg>
-                        </button>
-                        @guest
-                            <a href="{{ route('login') }}" class="w-full max-w-[260px] h-11 grid place-items-center rounded-md bg-white text-gray-900 text-base sm:text-xl font-medium hover:bg-gray-200 transition">Beli Sekarang</a>
-                        @else
-                            <button type="button" @click="pay = true" class="w-full max-w-[260px] h-11 grid place-items-center rounded-md bg-white text-gray-900 text-base sm:text-xl font-medium hover:bg-gray-200 transition">Beli Sekarang</button>
-                        @endguest
+                <!-- KOLOM KANAN: IDENTITAS TOKO + KARTU HARGA & TOMBOL BELI -->
+                <div class="space-y-4">
+                    <!-- IDENTITAS TOKO / PENJUAL -->
+                    <div class="flex items-center gap-3">
+                        <img src="{{ asset('img/logoLR.png') }}" alt="ZERO SHOP" class="w-11 h-11 object-contain shrink-0">
+                        <div>
+                            <span class="block text-[#1e2a44] text-xl font-bold tracking-wide leading-none">ZERO SHOP</span>
+                            <span class="text-xs text-gray-500 mt-1 block">Official Store</span>
+                        </div>
                     </div>
-                </aside>
+
+                    <!-- KARTU HARGA & TOMBOL BELI -->
+                    <aside class="rounded-lg bg-[#1e2a44] p-6 sm:p-8 flex flex-col justify-between">
+                        <div>
+                            <h1 class="text-white text-xl sm:text-2xl font-semibold leading-snug">{{ $akunGame->judul }}</h1>
+                            <p class="text-white text-2xl sm:text-3xl font-bold tracking-tight mt-5">Rp {{ number_format($akunGame->harga, 0, ',', '.') }}</p>
+                        </div>
+
+                        <div class="flex items-center gap-3 mt-6">
+                            <a href="{{ route('chat', ['pesan' => 'Halo Admin, saya tertarik dengan Akun ' . $game['name'] . ' - ' . $akunGame->judul . ' (Rp ' . number_format($akunGame->harga, 0, ',', '.') . '). Apakah masih tersedia?']) }}"
+                               class="shrink-0 w-12 h-11 grid place-items-center rounded-md bg-white text-[#1e2a44] hover:bg-gray-200 transition"
+                               title="Chat penjual">
+                                <svg class="w-5 h-5" viewBox="0 0 30 30" fill="currentColor" aria-hidden="true">
+                                    <path d="M5 4h20a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H12l-7 5v-5a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3z"/>
+                                    <circle cx="10" cy="13" r="1.8" fill="#fff"/>
+                                    <circle cx="15" cy="13" r="1.8" fill="#fff"/>
+                                    <circle cx="20" cy="13" r="1.8" fill="#fff"/>
+                                </svg>
+                            </a>
+                            @guest
+                                <a href="{{ route('login') }}" class="flex-1 h-11 grid place-items-center rounded-md bg-white text-[#1e2a44] text-base sm:text-lg font-semibold hover:bg-gray-200 transition">Beli Sekarang</a>
+                            @else
+                                <button type="button" @click="pay = true" class="flex-1 h-11 grid place-items-center rounded-md bg-white text-[#1e2a44] text-base sm:text-lg font-semibold hover:bg-gray-200 transition">Beli Sekarang</button>
+                            @endguest
+                        </div>
+                    </aside>
+                </div>
             </section>
 
         </div>

@@ -116,11 +116,14 @@
             return {
                 messages: @json($initialMessages),
                 adminOnline: false,
-                draft: '',
+                draft: @js(request('pesan', '')),
                 sending: false,
 
                 init() {
                     this.scrollToBottom();
+                    if (this.draft !== '') {
+                        this.$nextTick(() => this.$refs.input.focus());
+                    }
                     this.poll();
                     setInterval(() => this.poll(), 2000);
                 },

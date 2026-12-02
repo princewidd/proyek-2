@@ -11,19 +11,20 @@ use Illuminate\View\View;
 
 class ChatController extends Controller
 {
-    public function index(Request $request): View
-    {
-        $user = $request->user();
+public function index(Request $request): View
+{
+    $user = $request->user();
 
-        $chat = $user->chats()->latest()->first();
-        $messages = $chat ? $chat->detailChats()->with('pengirim')->orderBy('id')->get() : collect();
+    $chat = $user->chats()->latest()->first();
+    $messages = $chat ? $chat->detailChats()->with('pengirim')->orderBy('id')->get() : collect();
 
-        return view('chat', [
-            'chat' => $chat,
-            'messages' => $messages,
-            'initialMessages' => $this->formatMessages($messages, $user->id),
-        ]);
-    }
+    return view('chat', [
+        'chat' => $chat,
+        'messages' => $messages,
+        'initialMessages' => $this->formatMessages($messages, $user->id),
+        'prefill' => $request->query('pesan', ''),
+    ]);
+}
 
     private function formatMessages($messages, int $userId)
     {

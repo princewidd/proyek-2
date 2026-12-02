@@ -61,6 +61,7 @@ class BeliController extends Controller
     {
         $data = $request->validate([
             'paket_joki_id' => ['required', 'exists:paket_joki,id'],
+            'quantity' => ['nullable', 'integer', 'min:1', 'max:99'],
             'metode' => ['required', 'in:qris,bank'],
             'email_akun' => ['required', 'email'],
             'password_akun' => ['required', 'string'],
@@ -68,13 +69,20 @@ class BeliController extends Controller
         ]);
 
         $paketJoki = PaketJoki::findOrFail($data['paket_joki_id']);
+        $qty = (int) ($data['quantity'] ?? 1);
+        $totalHarga = $paketJoki->harga * $qty;
+
+        $catatan = trim((string) ($data['catatan'] ?? ''));
+        if ($qty > 1) {
+            $catatan = "[Jumlah: {$qty}x]" . ($catatan !== '' ? " {$catatan}" : '');
+        }
 
         $pesanan = PesananJoki::create([
             'user_id' => $request->user()->id,
             'paket_joki_id' => $paketJoki->id,
             'email_akun' => $data['email_akun'],
             'password_akun' => $data['password_akun'],
-            'catatan' => $data['catatan'] ?? null,
+            'catatan' => $catatan !== '' ? $catatan : null,
             'status' => 'pending',
         ]);
 
@@ -82,7 +90,7 @@ class BeliController extends Controller
             'pesanan_joki_id' => $pesanan->id,
             'kode_pembayaran' => 'PAY-'.strtoupper(Str::random(8)),
             'metode' => $data['metode'],
-            'jumlah' => $paketJoki->harga,
+            'jumlah' => $totalHarga,
             'status' => 'pending',
         ]);
 

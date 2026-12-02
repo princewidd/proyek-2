@@ -150,16 +150,27 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 space-y-4">
 
             <!-- BREADCRUMB -->
-            <nav class="flex items-center gap-2 text-xs sm:text-sm text-gray-700">
+            <nav class="flex items-center gap-2 text-xs sm:text-sm text-gray-700 flex-wrap">
                 <a href="{{ route('beranda') }}" class="hover:text-[#1e2a44] transition" title="Beranda">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/>
                     </svg>
                 </a>
-                <span>&gt;</span>
-                <a href="{{ route('beranda') }}" class="hover:text-[#1e2a44] transition truncate">{{ $game['name'] }}</a>
-                <span>&gt;</span>
-                <span class="font-semibold text-[#1e2a44] whitespace-nowrap" x-text="(tab === 'account' ? 'Account' : 'Service Piloting') + (tab === 'joki' && cat ? '  ›  ' + labels[cat] : '')"></span>
+                <span>&rsaquo;</span>
+                <button type="button" @click="tab = 'account'; cat = null" class="hover:text-[#1e2a44] transition truncate">
+                    {{ $game['name'] }}
+                </button>
+                <span>&rsaquo;</span>
+                <button type="button" @click="cat = null"
+                        :class="cat ? 'hover:text-[#1e2a44] transition' : 'font-semibold text-[#1e2a44]'"
+                        x-text="tab === 'account' ? 'Account' : 'Service Piloting'">
+                </button>
+                <template x-if="tab === 'joki' && cat">
+                    <span class="flex items-center gap-2">
+                        <span>&rsaquo;</span>
+                        <span class="font-semibold text-[#1e2a44]" x-text="labels[cat]"></span>
+                    </span>
+                </template>
             </nav>
 
             <!-- MENU TAB: ACCOUNT / SERVICE PILOTING -->
@@ -229,18 +240,9 @@
                 <!-- DAFTAR PAKET PER KATEGORI -->
                 @foreach ($kategorijoki as $key => $label)
                     <div x-show="cat === '{{ $key }}'" class="space-y-3">
-                        <div class="flex items-center gap-3">
-                            <button type="button" @click.prevent="cat = null"
-                                    class="inline-flex items-center gap-1 text-xs sm:text-sm font-semibold text-[#1e2a44] hover:text-[#f5a844] transition">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M15 19l-7-7 7-7"/></svg>
-                                Semua kategori
-                            </button>
-                            <h3 class="text-base sm:text-lg font-semibold text-gray-900">{{ $label }}</h3>
-                        </div>
-
                         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                             @forelse ($paket->where('kategori', $key) as $p)
-                                <a href="{{ route('game.joki.show', ['slug' => $slug, 'kategori' => $key]) }}" class="rounded-lg overflow-hidden bg-[#1e2a44] shadow hover:shadow-lg transition duration-200 flex flex-col">
+                                <a href="{{ route('game.joki.show', ['slug' => $slug, 'kategori' => $key, 'paket' => $p->id]) }}" class="rounded-lg overflow-hidden bg-[#1e2a44] shadow hover:shadow-lg transition duration-200 flex flex-col">
                                     <div class="p-4 flex flex-col gap-2 flex-1">
                                         <div class="flex items-start justify-between gap-3">
                                             <p class="text-white text-sm font-semibold">{{ $p->nama_paket }}</p>

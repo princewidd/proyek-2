@@ -7,8 +7,20 @@
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=figtree:400,500,600,700&display=swap" rel="stylesheet" />
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <style>[x-cloak] { display: none !important; }</style>
 </head>
-<body class="font-sans bg-white text-gray-900 antialiased h-full flex flex-col" x-data="{ pay: false, pilih: {{ $paket->first()->id }}, harga: {{ $paket->first()->harga }}, nama: @js($paket->first()->nama_paket) }">
+@php
+    $selectedId = request('paket') ?? request('id');
+    $selectedPaket = $selectedId ? $paket->firstWhere('id', $selectedId) : $paket->first();
+@endphp
+<body class="font-sans bg-white text-gray-900 antialiased h-full flex flex-col"
+      x-data="{
+          pay: false,
+          qty: 1,
+          pilih: {{ $selectedPaket?->id ?? 'null' }},
+          harga: {{ $selectedPaket?->harga ?? 0 }},
+          nama: @js($selectedPaket?->nama_paket ?? '')
+      }">
 
     <!-- NAVBAR HEADER -->
     <header class="bg-[#1e2a44] sticky top-0 z-30 shadow-sm shrink-0">
@@ -33,7 +45,7 @@
                         <a href="{{ route('login') }}" class="hidden sm:inline-block text-sm text-white/90 hover:text-white">Masuk</a>
                         <a href="{{ route('register') }}" class="hidden sm:inline-block text-sm bg-white text-[#1e2a44] font-medium px-4 py-1.5 rounded-full hover:bg-white/90">Daftar</a>
                     @endguest
-                    <a href="{{ auth()->check() ? (auth()->user()->role === 'admin' ? route('dashboard') : route('profile.edit')) : route('login') }}" class="text-white/90 hover:text-white" title="{{ auth()->check() && auth()->user()->role === 'admin' ? 'Dashboard Admin' : 'Akun' }}">
+                    <a href="{{ auth()->check() ? (auth()->user()->role === 'admin' ? route('dashboard') : route('customer.dashboard')) : route('login') }}" class="text-white/90 hover:text-white" title="{{ auth()->check() && auth()->user()->role === 'admin' ? 'Dashboard Admin' : 'Dashboard Saya' }}">
                         <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                             <circle cx="12" cy="12" r="10"/><circle cx="12" cy="9" r="3.2"/><path d="M5.5 19.5c1.2-3 3.6-4.5 6.5-4.5s5.3 1.5 6.5 4.5"/>
                         </svg>
@@ -55,7 +67,7 @@
     <!-- KONTEN UTAMA -->
     <main class="flex-1 bg-white">
 
-        <!-- CAROUSEL BANNER PROMO (Sama seperti beranda) -->
+        <!-- CAROUSEL BANNER PROMO -->
         <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-6">
             <div x-data="{
                     activeSlide: 0,
@@ -75,28 +87,19 @@
                 }"
                 class="relative rounded-2xl overflow-hidden bg-[#1e2a44] shadow-md group">
 
-                <!-- Track Pembungkus Gambar (Menggeser ke Kiri) -->
                 <div class="flex transition-transform duration-700 ease-in-out"
                     :style="'transform: translateX(-' + (activeSlide * 100) + '%);'">
-
-                    <!-- Foto 1 -->
                     <div class="w-full shrink-0">
                         <img src="{{ asset('img/beranda/banner1.png') }}" alt="Promo 1" class="w-full h-auto block object-cover">
                     </div>
-
-                    <!-- Foto 2 -->
                     <div class="w-full shrink-0">
                         <img src="{{ asset('img/beranda/banner2.png') }}" alt="Promo 2" class="w-full h-auto block object-cover">
                     </div>
-
-                    <!-- Foto 3 -->
                     <div class="w-full shrink-0">
                         <img src="{{ asset('img/beranda/banner3.png') }}" alt="Promo 3" class="w-full h-auto block object-cover">
                     </div>
-
                 </div>
 
-                <!-- Tombol Navigasi Kiri & Kanan -->
                 <button @click="prev()"
                         class="absolute left-3 top-1/2 -translate-y-1/2 p-2 bg-black/40 hover:bg-black/70 text-white rounded-full transition opacity-0 group-hover:opacity-100 z-10">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
@@ -106,7 +109,6 @@
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
                 </button>
 
-                <!-- Indicator Dots Bawah -->
                 <div class="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-2 z-10">
                     <button @click="activeSlide = 0" :class="activeSlide === 0 ? 'bg-white w-6' : 'bg-white/50 w-2'" class="h-2 rounded-full transition-all duration-300"></button>
                     <button @click="activeSlide = 1" :class="activeSlide === 1 ? 'bg-white w-6' : 'bg-white/50 w-2'" class="h-2 rounded-full transition-all duration-300"></button>
@@ -117,87 +119,141 @@
 
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 space-y-4">
 
-            <!-- TABS -->
-            <div class="flex gap-3">
-                <a href="{{ route('game.show', $slug) }}"
-                   class="inline-flex items-center gap-2 px-4 py-2 rounded-md text-xs sm:text-sm font-semibold bg-[#9096a5] text-white hover:bg-[#7d8393] transition">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
-                        <circle cx="12" cy="12" r="9"/><circle cx="12" cy="9.5" r="3"/><path d="M5.5 19c1.5-3.5 4-5 6.5-5s5 1.5 6.5 5"/>
+            <!-- BREADCRUMB -->
+            <!-- BREADCRUMB -->
+            <nav class="flex items-center gap-2 text-xs sm:text-sm text-gray-700 flex-wrap">
+                <a href="{{ route('beranda') }}" class="hover:text-[#1e2a44] transition" title="Beranda">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/>
                     </svg>
+                </a>
+                <span>&rsaquo;</span>
+                <a href="{{ route('game.show', $slug) }}" class="hover:text-[#1e2a44] transition truncate">{{ $game['name'] }}</a>
+                <span>&rsaquo;</span>
+                <a href="{{ route('game.show', ['slug' => $slug, 'tab' => 'joki']) }}" class="hover:text-[#1e2a44] transition">Service Piloting</a>
+                @if ($labelKategori && $kategori)
+                    <span>&rsaquo;</span>
+                    <a href="{{ route('game.show', ['slug' => $slug, 'tab' => 'joki', 'cat' => $kategori]) }}" class="hover:text-[#1e2a44] transition">
+                        {{ $labelKategori }}
+                    </a>
+                @endif
+                @if ($selectedPaket)
+                    <span>&rsaquo;</span>
+                    <span class="font-semibold text-[#1e2a44] truncate">{{ $selectedPaket->nama_paket }}</span>
+                @endif
+            </nav>
+
+            <!-- TABS (TANPA ICON, SERAGAM DENGAN HALAMAN GAME) -->
+            <div class="flex gap-1.5">
+                <a href="{{ route('game.show', $slug) }}"
+                   class="px-3 py-1.5 rounded-md text-xs sm:text-sm font-semibold transition border border-transparent bg-[#1e2a44]/60 text-white hover:bg-[#1e2a44]/90">
                     Account
                 </a>
                 <a href="{{ route('game.show', ['slug' => $slug, 'tab' => 'joki']) }}"
-                   class="inline-flex items-center gap-2 px-4 py-2 rounded-md text-xs sm:text-sm font-semibold bg-[#1e2a44] text-white transition">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M6 12h4m-2-2v4m7.5-1.5h.01M18 10.5h.01"/><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59l-.03.23a4 4 0 0 0-.016.37l-.016.554-.016.524v2.526a4 4 0 0 0 4 4h9.84a4 4 0 0 0 4-4l-.016-.524-.016-.554a4 4 0 0 0-.016-.37l-.03-.23A4 4 0 0 0 17.32 5Z"/>
-                    </svg>
+                   class="px-3 py-1.5 rounded-md text-xs sm:text-sm font-semibold transition border border-transparent bg-[#1e2a44] text-white">
                     Service Piloting
                 </a>
             </div>
 
-            @if (count($paket) > 0)
+            @if ($selectedPaket)
                 <!-- DETAIL SERVICE -->
-                <section class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,480px)] gap-6 lg:gap-10 pb-10"
-                         x-data="{ harga: {{ $paket->first()->harga }} }">
+                <section class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,480px)] gap-6 lg:gap-10 items-start pb-10">
 
-                    <!-- KIRI: GAMBAR + JUDUL -->
-                    <div>
-                        <div class="rounded-md overflow-hidden bg-[#172038] aspect-[667/366]">
-                            <img src="{{ asset('img/beranda/' . $game['img']) }}" alt="{{ $game['name'] }}" class="w-full h-full object-cover">
-                        </div>
-                        <h1 class="text-[#1e2a44] text-2xl sm:text-4xl font-medium mt-5">
-                            {{ $labelKategori ?? $game['name'] }} <span class="text-[#9096a5]">— {{ $game['name'] }}</span>
-                        </h1>
-                        @if ($kategori !== null && $paket->firstWhere('kategori', $kategori)?->deskripsi)
-                            <p class="text-gray-600 text-sm leading-relaxed mt-2">{{ $paket->firstWhere('kategori', $kategori)?->deskripsi }}</p>
-                        @endif
+                    <!-- KIRI: GAMBAR GAME -->
+                    <div class="rounded-lg overflow-hidden bg-[#172038] aspect-[667/366]">
+                        <img src="{{ asset('img/beranda/' . $game['img']) }}" alt="{{ $game['name'] }}" class="w-full h-full object-cover">
                     </div>
 
-                    <!-- KANAN: FORM ORDER -->
-                    <form class="h-max" onsubmit="return false">
-                        <!-- SELLER -->
-                        <div class="flex items-center gap-4">
-                            <img src="{{ asset('img/beranda/zeroshop-white-49a3bd4-1.png') }}" alt="ZeroShop" class="w-14 h-14 rounded-lg object-cover">
-                            <span class="text-gray-900 text-2xl font-bold tracking-wide">ZERO SHOP</span>
+                    <!-- KANAN: IDENTITAS TOKO + CARD NAVY SIMPEL -->
+                    <div class="space-y-4">
+                        <!-- IDENTITAS TOKO / PENJUAL -->
+                        <div class="flex items-center gap-3">
+                            <img src="{{ asset('img/logoLR.png') }}" alt="ZERO SHOP" class="w-11 h-11 object-contain shrink-0">
+                            <div>
+                                <span class="block text-[#1e2a44] text-xl font-bold tracking-wide leading-none">ZERO SHOP</span>
+                                <span class="text-xs text-gray-500 mt-1 block">Official Store</span>
+                            </div>
                         </div>
 
-                        <!-- PILIH PAKET -->
-                        <div class="grid grid-cols-2 gap-3 sm:gap-5 mt-6">
-                            @foreach ($paket as $p)
-                                <label class="relative flex flex-col rounded-xl border-2 border-[#e7e9ee] bg-[#9096a5] overflow-hidden cursor-pointer transition hover:-translate-y-0.5 has-[:checked]:ring-[3px] has-[:checked]:ring-[#f2ee3a]">
-                                    <input type="radio" name="paket" value="{{ $p->id }}" data-harga="{{ $p->harga }}" data-nama="{{ $p->nama_paket }}"
-                                           @checked($loop->first)
-                                           @change="pilih = $el.value; harga = Number($el.dataset.harga); nama = $el.dataset.nama"
-                                           class="absolute opacity-0 pointer-events-none">
-                                    <span class="px-3 pt-3 pb-1.5 bg-[#1e2a44] text-white text-base sm:text-xl font-medium">{{ $p->nama_paket }}</span>
-                                    <span class="px-3 py-2 text-white text-sm sm:text-lg font-medium">Rp {{ number_format($p->harga, 0, ',', '.') }}</span>
-                                </label>
-                            @endforeach
-                        </div>
-
-                        <!-- RINGKASAN -->
-                        <div class="mt-7 rounded-xl bg-[#9096a5] p-1">
-                            <p class="px-3 pt-2 pb-4 bg-[#1e2a44] text-white text-base sm:text-xl font-medium rounded-t-[10px]" aria-live="polite">
-                                Total: <span x-text="'Rp ' + Number(harga).toLocaleString('id-ID')"></span>
-                            </p>
-                            <div class="flex items-center gap-4 p-2.5">
-                                <button type="button" class="shrink-0 w-13 h-10 grid place-items-center rounded-md bg-white text-[#1e2a44] hover:bg-gray-200 transition" title="Chat penjual">
+                        <!-- CARD HARGA & TOMBOL BELI -->
+                        <div class="bg-[#1e2a44] text-white rounded-lg p-6 sm:p-8 flex flex-col justify-between">
+                            <div>
+                                <h1 class="text-xl sm:text-2xl font-semibold leading-snug">
+                                    {{ $selectedPaket->nama_paket }}
+                                </h1>
+                            
+                                @if ($selectedPaket->deskripsi)
+                                    <p class="text-sm text-white/75 leading-relaxed mt-2">
+                                        {{ $selectedPaket->deskripsi }}
+                                    </p>
+                                @endif
+                                
+                                <!-- HARGA (KIRI) & QUANTITY (KANAN) -->
+                                <div class="mt-5 flex flex-wrap items-end justify-between gap-4">
+                                    <div>
+                                        <p class="text-2xl sm:text-3xl font-bold tracking-tight"
+                                           x-text="'Rp ' + Number(harga * (qty || 1)).toLocaleString('id-ID')">
+                                            Rp {{ number_format($selectedPaket->harga, 0, ',', '.') }}
+                                        </p>
+                                        <p x-show="qty > 1" x-cloak class="text-xs text-white/60 mt-1">
+                                            Rp {{ number_format($selectedPaket->harga, 0, ',', '.') }} / paket
+                                        </p>
+                                    </div>
+                                
+                                    <!-- KONTROL QUANTITY (- | INPUT | +) -->
+                                    <div class="flex flex-col items-end gap-1">
+                                        <span class="text-[11px] text-white/60 font-medium">Jumlah</span>
+                                        <div class="inline-flex items-center rounded-md border border-white/30 bg-white/10 overflow-hidden h-9">
+                                            <button type="button"
+                                                    @click="qty = Math.max(1, (parseInt(qty) || 1) - 1)"
+                                                    class="w-9 h-full grid place-items-center text-white font-bold hover:bg-white/20 transition select-none">
+                                                &minus;
+                                            </button>
+                                            <input type="number"
+                                                   x-model.number="qty"
+                                                   min="1"
+                                                   max="99"
+                                                   @blur="if (!qty || qty < 1) qty = 1; if (qty > 99) qty = 99;"
+                                                   aria-label="Jumlah pesanan"
+                                                   class="w-12 h-full bg-transparent text-center text-white text-sm font-semibold border-x border-white/20 focus:outline-none focus:bg-white/15 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none">
+                                            <button type="button"
+                                                    @click="qty = Math.min(99, (parseInt(qty) || 1) + 1)"
+                                                    class="w-9 h-full grid place-items-center text-white font-bold hover:bg-white/20 transition select-none">
+                                                +
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        
+                            <!-- TOMBOL CHAT & BELI SEKARANG -->
+                            <div class="flex items-center gap-3 mt-6">
+                                <a :href="'{{ route('chat') }}?pesan=' + encodeURIComponent('Halo Admin, saya ingin tanya/order Service Piloting {{ $game['name'] }} - Paket {{ $labelKategori ?? 'Service Piloting' }} ({{ $selectedPaket->nama_paket }} x' + (qty || 1) + ' - Rp ' + Number(harga * (qty || 1)).toLocaleString('id-ID') + ').')"
+                                   class="shrink-0 w-12 h-11 grid place-items-center rounded-md bg-white text-[#1e2a44] hover:bg-gray-200 transition"
+                                   title="Chat penjual">
                                     <svg class="w-5 h-5" viewBox="0 0 30 30" fill="currentColor" aria-hidden="true">
                                         <path d="M5 4h20a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H12l-7 5v-5a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3z"/>
                                         <circle cx="10" cy="13" r="1.8" fill="#fff"/>
                                         <circle cx="15" cy="13" r="1.8" fill="#fff"/>
                                         <circle cx="20" cy="13" r="1.8" fill="#fff"/>
                                     </svg>
-                                </button>
-                        @guest
-                            <a href="{{ route('login') }}" class="flex-1 h-10 grid place-items-center rounded-md bg-white text-gray-900 text-base sm:text-xl font-medium hover:bg-gray-200 transition">Beli Sekarang</a>
-                        @else
-                            <button type="button" @click="pay = true" class="flex-1 h-10 grid place-items-center rounded-md bg-white text-gray-900 text-base sm:text-xl font-medium hover:bg-gray-200 transition">Beli Sekarang</button>
-                        @endguest
+                                </a>
+                            
+                                @guest
+                                    <a href="{{ route('login') }}" class="flex-1 h-11 grid place-items-center rounded-md bg-white text-[#1e2a44] text-base sm:text-lg font-semibold hover:bg-gray-200 transition">
+                                        Beli Sekarang
+                                    </a>
+                                @else
+                                    <button type="button" @click="if (!qty || qty < 1) qty = 1; pay = true" class="flex-1 h-11 grid place-items-center rounded-md bg-white text-[#1e2a44] text-base sm:text-lg font-semibold hover:bg-gray-200 transition">
+                                        Beli Sekarang
+                                    </button>
+                                @endguest
                             </div>
                         </div>
-                    </form>
-                </section>
+                    </div>
+                </div>
+
+            </section>
             @else
                 <div class="rounded-lg border border-dashed border-gray-300 p-12 text-center text-sm text-gray-500">
                     Belum ada paket joki tersedia.
@@ -216,7 +272,7 @@
     </footer>
 
     <!-- MODAL PEMBAYARAN JOKI -->
-    @if (count($paket) > 0)
+    @if ($selectedPaket)
     <div x-show="pay" x-cloak class="fixed inset-0 z-50 grid place-items-center p-4" role="dialog" aria-modal="true">
         <div class="absolute inset-0 bg-black/50" @click="pay = false"></div>
 
@@ -226,6 +282,7 @@
 
             @csrf
             <input type="hidden" name="paket_joki_id" :value="pilih">
+            <input type="hidden" name="quantity" :value="qty || 1">
 
             <!-- HEADER -->
             <header class="flex items-center gap-4 px-5 sm:px-7 py-4 border-b-[3px] border-white">
@@ -242,8 +299,8 @@
                         <img src="{{ asset('img/beranda/' . $game['img']) }}" alt="" class="w-full h-full object-cover">
                     </div>
                     <div class="flex-1 min-w-0">
-                        <p class="mt-1 text-base sm:text-xl font-medium leading-snug" x-text="nama"></p>
-                        <p class="mt-3 text-base sm:text-xl font-medium" x-text="'Rp ' + Number(harga).toLocaleString('id-ID')"></p>
+                        <p class="mt-1 text-base sm:text-xl font-medium leading-snug" x-text="nama + (qty > 1 ? ' (' + qty + 'x)' : '')"></p>
+                        <p class="mt-3 text-base sm:text-xl font-medium" x-text="'Rp ' + Number(harga * (qty || 1)).toLocaleString('id-ID')"></p>
                     </div>
                 </div>
 
@@ -263,8 +320,8 @@
                     <h3 class="text-lg sm:text-xl font-medium">Order Summary</h3>
                     <dl class="mt-1">
                         <div class="flex justify-between items-center py-2.5 text-base sm:text-xl">
-                            <dt class="text-[#9aa1b2]">Item price</dt>
-                            <dd class="font-medium" x-text="'Rp ' + Number(harga).toLocaleString('id-ID')"></dd>
+                            <dt class="text-[#9aa1b2]" x-text="'Item price (' + (qty || 1) + 'x)'"></dt>
+                            <dd class="font-medium" x-text="'Rp ' + Number(harga * (qty || 1)).toLocaleString('id-ID')"></dd>
                         </div>
                         <div class="flex justify-between items-center py-2.5 text-base sm:text-xl border-t border-white/45">
                             <dt class="text-[#9aa1b2]">Discount</dt>
@@ -272,7 +329,7 @@
                         </div>
                         <div class="flex justify-between items-center py-2.5 text-base sm:text-xl border-t border-white/45">
                             <dt class="text-[#9aa1b2]">Subtotal</dt>
-                            <dd class="font-medium text-[#f5a742]" x-text="'Rp ' + Number(harga).toLocaleString('id-ID')"></dd>
+                            <dd class="font-medium text-[#f5a742]" x-text="'Rp ' + Number(harga * (qty || 1)).toLocaleString('id-ID')"></dd>
                         </div>
                     </dl>
                 </section>
