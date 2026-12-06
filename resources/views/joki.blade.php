@@ -161,7 +161,7 @@
 
                     <!-- KIRI: GAMBAR GAME -->
                     <div class="rounded-lg overflow-hidden bg-[#172038] aspect-[667/366]">
-                        <img src="{{ asset('img/beranda/' . $game['img']) }}" alt="{{ $game['name'] }}" class="w-full h-full object-cover">
+                        <img src="{{ $game['gambar_url'] }}" alt="{{ $game['name'] }}" class="w-full h-full object-cover">
                     </div>
 
                     <!-- KANAN: IDENTITAS TOKO + CARD NAVY SIMPEL -->
@@ -296,7 +296,7 @@
                 <!-- PAKET TERPILIH -->
                 <div class="flex flex-col sm:flex-row items-start gap-4 sm:gap-7 border border-white rounded-xl p-4">
                     <div class="w-full sm:w-48 h-28 shrink-0 rounded bg-[#172038] overflow-hidden">
-                        <img src="{{ asset('img/beranda/' . $game['img']) }}" alt="" class="w-full h-full object-cover">
+                        <img src="{{ $game['gambar_url'] }}" alt="" class="w-full h-full object-cover">
                     </div>
                     <div class="flex-1 min-w-0">
                         <p class="mt-1 text-base sm:text-xl font-medium leading-snug" x-text="nama + (qty > 1 ? ' (' + qty + 'x)' : '')"></p>

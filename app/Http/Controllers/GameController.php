@@ -3,50 +3,35 @@
 namespace App\Http\Controllers;
 
 use App\Models\AkunGame;
+use App\Models\Game;
 use App\Models\PaketJoki;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
-use Illuminate\Support\Str;
 
 class GameController extends Controller
 {
-    private const GAMES = [
-        ['name' => 'Genshin Impact', 'img' => 'gensin inpak.png'],
-        ['name' => 'Valorant', 'img' => 'valo.png'],
-        ['name' => 'Solo Leveling: Arise', 'img' => 'solo.png'],
-        ['name' => 'Seven Knights Re:BIRTH', 'img' => 'seven1.png'],
-        ['name' => 'Wuthering Waves', 'img' => 'waves.png'],
-        ['name' => 'Neverness to Everness', 'img' => 'nte.png'],
-        ['name' => 'Roblox', 'img' => 'image-10.png'],
-        ['name' => 'Aniimo', 'img' => 'animo.png'],
-        ['name' => 'Zenless Zone Zero', 'img' => 'zenles.png'],
-        ['name' => 'Persona 5: The Phantom X', 'img' => 'pesona.png'],
-    ];
-
-    public static function games(): array
+    public static function games(): Collection
     {
-        return self::GAMES;
+        return Game::orderBy('id')->get();
     }
 
     public function index(Request $request)
     {
         $search = trim((string) $request->query('search'));
 
-        $games = $search === ''
-            ? self::GAMES
-            : array_values(array_filter(
-                self::GAMES,
-                fn(array $game) => str_contains(strtolower($game['name']), strtolower($search)),
-            ));
+        $games = Game::query()
+            ->when($search !== '', fn ($q) => $q->where('name', 'like', '%'.$search.'%'))
+            ->orderBy('id')
+            ->get();
 
         return view('beranda', ['games' => $games, 'search' => $search]);
     }
 
     public function show(string $slug)
     {
-        $game = collect(self::GAMES)->first(fn(array $g) => Str::slug($g['name']) === $slug);
-        abort_unless($game !== null, 404);
+        $game = Game::where('slug', $slug)->firstOrFail();
 
-        $name = $game['name'];
+        $name = $game->name;
 
         return view('game', [
             'game' => $game,
@@ -59,10 +44,9 @@ class GameController extends Controller
 
     public function showAkun(string $slug, string $akun)
     {
-        $game = collect(self::GAMES)->first(fn(array $g) => Str::slug($g['name']) === $slug);
-        abort_unless($game !== null, 404);
+        $game = Game::where('slug', $slug)->firstOrFail();
 
-        $akunGame = AkunGame::where('game', $game['name'])
+        $akunGame = AkunGame::where('game', $game->name)
             ->where('status', 'tersedia')
             ->findOrFail((int) $akun);
 
@@ -74,17 +58,16 @@ class GameController extends Controller
         ]);
     }
 
-    public function showJoki(string $slug, string $kategori = null)
+    public function showJoki(string $slug, ?string $kategori = null)
     {
-        $game = collect(self::GAMES)->first(fn(array $g) => Str::slug($g['name']) === $slug);
-        abort_unless($game !== null, 404);
+        $game = Game::where('slug', $slug)->firstOrFail();
 
         if ($kategori !== null && ! isset(PaketJoki::KATEGORI[$kategori])) {
             abort(404);
         }
 
-        $paket = PaketJoki::where('game', $game['name'])
-            ->when($kategori !== null, fn($q) => $q->where('kategori', $kategori))
+        $paket = PaketJoki::where('game', $game->name)
+            ->when($kategori !== null, fn ($q) => $q->where('kategori', $kategori))
             ->orderBy('harga')
             ->get();
 

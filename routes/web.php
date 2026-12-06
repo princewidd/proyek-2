@@ -44,17 +44,19 @@ Route::middleware('auth')->group(function () {
         ->name('pembayaran.show');
 
     // CHAT PELANGGAN
-    Route::get('/chat', [ChatController::class, 'index'])
-        ->name('chat');
+    Route::middleware('customer')->group(function () {
+        Route::get('/chat', [ChatController::class, 'index'])
+            ->name('chat');
 
-    Route::get('/chat/unread-count', [ChatController::class, 'unreadCount'])
-        ->name('chat.unread');
+        Route::get('/chat/unread-count', [ChatController::class, 'unreadCount'])
+            ->name('chat.unread');
 
-    Route::get('/chat/poll', [ChatController::class, 'poll'])
-        ->name('chat.poll');
+        Route::get('/chat/poll', [ChatController::class, 'poll'])
+            ->name('chat.poll');
 
-    Route::post('/chat/messages', [ChatController::class, 'send'])
-        ->name('chat.send');
+        Route::post('/chat/messages', [ChatController::class, 'send'])
+            ->name('chat.send');
+    });
 });
 
 // DASHBOARD ADMIN

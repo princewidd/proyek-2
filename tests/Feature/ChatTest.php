@@ -138,4 +138,66 @@ class ChatTest extends TestCase
             ->postJson(route('admin.chat.send', $chat), ['pesan' => 'nyelunduk'])
             ->assertForbidden();
     }
+
+    public function test_admin_tidak_dapat_membuka_halaman_chat_pelanggan()
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+
+        $this->actingAs($admin)
+            ->get(route('chat'))
+            ->assertRedirect(route('admin.chat'));
+    }
+
+    public function test_admin_tidak_dapat_mengirim_pesan_sebagai_pelanggan()
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+
+        $this->actingAs($admin)
+            ->postJson(route('chat.send'), ['pesan' => 'chat sama admin sendiri'])
+            ->assertForbidden();
+
+        $this->assertDatabaseCount('chats', 0);
+        $this->assertDatabaseCount('detail_chats', 0);
+    }
+
+    public function test_inbox_admin_tidak_menampilkan_chat_yang_dibuat_admin()
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $adminLain = User::factory()->create(['role' => 'admin', 'name' => 'Admin Lain']);
+        $pelanggan = User::factory()->create(['name' => 'Pelanggan Asli']);
+
+        Chat::create([
+            'pelanggan_id' => $adminLain->id,
+            'admin_id' => $admin->id,
+            'status' => 'aktif',
+        ]);
+
+        Chat::create([
+            'pelanggan_id' => $pelanggan->id,
+            'admin_id' => $admin->id,
+            'status' => 'aktif',
+        ]);
+
+        $this->actingAs($admin)
+            ->get(route('admin.chat'))
+            ->assertOk()
+            ->assertSee('Pelanggan Asli')
+            ->assertDontSee('Admin Lain');
+    }
+
+    public function test_admin_tidak_dapat_membuka_detail_chat_yang_dibuat_admin()
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $adminLain = User::factory()->create(['role' => 'admin']);
+
+        $chat = Chat::create([
+            'pelanggan_id' => $adminLain->id,
+            'admin_id' => $admin->id,
+            'status' => 'aktif',
+        ]);
+
+        $this->actingAs($admin)
+            ->get(route('admin.chat.show', $chat))
+            ->assertForbidden();
+    }
 }

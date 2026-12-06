@@ -93,11 +93,11 @@
                             </span>
                         </a>
 
-                        <a href="{{ route('dashboard') }}" class="hidden sm:inline-flex items-center justify-center gap-1 px-3 py-1.5 rounded-full bg-[#f5a844] text-[#1e2a44] text-sm font-bold hover:bg-[#f5b867] transition" title="Tambah Listing">
+                        <a href="{{ route('admin.akun.create') }}" class="hidden sm:inline-flex items-center justify-center gap-1 px-3 py-1.5 rounded-full bg-[#f5a844] text-[#1e2a44] text-sm font-bold hover:bg-[#f5b867] transition" title="Tambah Listing">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"></path></svg>
                             <span>Add</span>
                         </a>
-                        <a href="{{ route('dashboard') }}" class="sm:hidden inline-flex items-center justify-center gap-1 px-3 py-1.5 rounded-full bg-[#f5a844] text-[#1e2a44] font-bold hover:bg-[#f5b867] transition" title="Tambah Listing">
+                        <a href="{{ route('admin.akun.create') }}" class="sm:hidden inline-flex items-center justify-center gap-1 px-3 py-1.5 rounded-full bg-[#f5a844] text-[#1e2a44] font-bold hover:bg-[#f5b867] transition" title="Tambah Listing">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"></path></svg>
                         </a>
                     @endif
@@ -193,7 +193,7 @@
                 @foreach ($games as $game)
                     <a href="{{ route('game.show', \Illuminate\Support\Str::slug($game['name'])) }}" class="group rounded-xl overflow-hidden bg-[#1e2a44] shadow hover:shadow-lg transition duration-200">
                         <div class="aspect-video overflow-hidden">
-                            <img src="{{ asset('img/beranda/' . $game['img']) }}" alt="{{ $game['name'] }}"
+                            <img src="{{ $game['gambar_url'] }}" alt="{{ $game['name'] }}"
                                 class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
                         </div>
                         <div class="px-2 py-2">

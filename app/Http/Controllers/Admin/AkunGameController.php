@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\GameController;
 use App\Models\AkunGame;
+use App\Services\GameService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
@@ -20,6 +21,7 @@ class AkunGameController extends Controller
     public function store(Request $request)
     {
         $request->merge(['harga' => preg_replace('/\D/', '', (string) $request->input('harga'))]);
+        GameService::normalize($request);
 
         $validated = $request->validate([
             'game' => 'required|string|max:255',
@@ -38,6 +40,7 @@ class AkunGameController extends Controller
             'gambar' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
             'gambar_tambahan' => 'nullable|array|max:8',
             'gambar_tambahan.*' => 'image|mimes:jpg,jpeg,png,webp|max:2048',
+            ...GameService::newGameRules(),
         ]);
 
         $validated['multiple_quantity'] = $request->boolean('multiple_quantity');
@@ -48,6 +51,12 @@ class AkunGameController extends Controller
             : 1;
 
         $validated['tags'] = $validated['tags'] ?? [];
+
+        $newGame = GameService::createFromRequest($request);
+
+        if ($newGame !== null) {
+            $validated['game'] = $newGame->name;
+        }
 
         if ($request->hasFile('gambar')) {
             $validated['gambar'] = $request->file('gambar')

@@ -13,7 +13,8 @@ class ChatAdminController extends Controller
 {
     public function index(Request $request): View
     {
-        $chats = Chat::with(['pelanggan', 'admin', 'detailChats' => fn ($q) => $q->latest('id')])
+        $chats = Chat::whereHas('pelanggan', fn ($q) => $q->where('role', '!=', 'admin'))
+            ->with(['pelanggan', 'admin', 'detailChats' => fn ($q) => $q->latest('id')])
             ->orderByDesc('last_message_at')
             ->orderByDesc('id')
             ->get();
@@ -33,6 +34,7 @@ class ChatAdminController extends Controller
 
     public function show(Request $request, Chat $chat): View
     {
+        abort_if($chat->pelanggan->isAdmin(), 403);
         abort_if($chat->admin_id !== $request->user()->id && $chat->admin_id !== null, 403);
 
         if ($chat->admin_id === null) {
@@ -61,7 +63,10 @@ class ChatAdminController extends Controller
 
         $count = DetailChat::where('dibaca', false)
             ->where('pengirim_id', '!=', $user->id)
-            ->whereHas('chat', fn ($q) => $q->where('admin_id', $user->id)->orWhereNull('admin_id'))
+            ->whereHas('chat', function ($q) use ($user) {
+                $q->where(fn ($q) => $q->where('admin_id', $user->id)->orWhereNull('admin_id'))
+                    ->whereHas('pelanggan', fn ($q) => $q->where('role', '!=', 'admin'));
+            })
             ->count();
 
         return response()->json(['unread' => $count]);
@@ -69,6 +74,7 @@ class ChatAdminController extends Controller
 
     public function poll(Request $request, Chat $chat): JsonResponse
     {
+        abort_if($chat->pelanggan->isAdmin(), 403);
         abort_if($chat->admin_id !== $request->user()->id && $chat->admin_id !== null, 403);
 
         $user = $request->user();
@@ -96,6 +102,7 @@ class ChatAdminController extends Controller
 
     public function send(Request $request, Chat $chat): JsonResponse
     {
+        abort_if($chat->pelanggan->isAdmin(), 403);
         abort_if($chat->admin_id !== $request->user()->id && $chat->admin_id !== null, 403);
 
         $validated = $request->validate([

@@ -168,7 +168,7 @@
                                 <!-- ================= STEP 2: SELECTED GAME (LOCKED) ================= -->
                 @php
                     $currentGameObj = collect($games)->firstWhere('name', $akun->game);
-                    $gameThumb = $currentGameObj['img'] ?? null;
+                    $gameThumb = $currentGameObj['gambar_url'] ?? null;
                 @endphp
                 <div class="step-row pb-8 border-b border-gray-200">
                     <div style="display: flex; align-items: flex-start; gap: 14px;">
@@ -184,7 +184,7 @@
 
                         <div style="width: 64px; height: 64px;" class="rounded-xl overflow-hidden bg-[#2a3a5c] border border-white/15 shrink-0">
                             @if ($gameThumb)
-                                <img src="{{ asset('img/beranda/' . $gameThumb) }}" alt="{{ $akun->game }}" class="w-full h-full object-cover">
+                                <img src="{{ $gameThumb }}" alt="{{ $akun->game }}" class="w-full h-full object-cover">
                             @else
                                 <div class="w-full h-full flex items-center justify-center text-xs font-bold text-[#f5a844]">
                                     GAME
