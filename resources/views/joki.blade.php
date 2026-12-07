@@ -304,15 +304,11 @@
                     </div>
                 </div>
 
-                <!-- DATA AKUN GAME -->
+                <!-- CATATAN -->
                 <div class="border border-white rounded-xl p-4 space-y-3">
-                    <h3 class="text-lg sm:text-xl font-medium">Data Akun Game</h3>
-                    <p class="text-white/60 text-xs leading-relaxed">Dibutuhkan untuk proses piloting. Jangan bagikan data ini ke siapa pun selain ZeroShop.</p>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <input type="email" name="email_akun" required placeholder="Email akun game" class="w-full rounded-md bg-white text-gray-900 placeholder-gray-400 px-3 py-2 text-sm border-0 focus:ring-2 focus:ring-[#f5a844]">
-                        <input type="password" name="password_akun" required placeholder="Password akun game" class="w-full rounded-md bg-white text-gray-900 placeholder-gray-400 px-3 py-2 text-sm border-0 focus:ring-2 focus:ring-[#f5a844]">
-                    </div>
-                    <textarea name="catatan" rows="2" placeholder="Catatan (opsional)" class="w-full rounded-md bg-white text-gray-900 placeholder-gray-400 px-3 py-2 text-sm border-0 focus:ring-2 focus:ring-[#f5a844]"></textarea>
+                    <h3 class="text-lg sm:text-xl font-medium">Catatan (opsional)</h3>
+                    <p class="text-white/60 text-xs leading-relaxed">Email &amp; password akun game diisi di halaman pembayaran setelah pembayaran dikonfirmasi.</p>
+                    <textarea name="catatan" rows="2" placeholder="Catatan tambahan untuk pilot" class="w-full rounded-md bg-white text-gray-900 placeholder-gray-400 px-3 py-2 text-sm border-0 focus:ring-2 focus:ring-[#f5a844]"></textarea>
                 </div>
 
                 <!-- RINGKASAN -->

@@ -703,7 +703,7 @@
                 <div x-show="selectedOrder" x-cloak @keydown.escape.window="selectedOrder = null"
                     class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
                     @click.self="selectedOrder = null">
-                    <div class="bg-[#1e2a44] text-white rounded-2xl shadow-xl w-full max-w-md p-5 border border-white/15">
+                    <div class="bg-[#1e2a44] text-white rounded-2xl shadow-xl w-full max-w-md p-5 border border-white/15" style="max-height: 90vh; overflow-y: auto;">
                         <div class="flex items-center justify-between pb-3 border-b border-white/15">
                             <h3 class="text-base font-bold text-[#f5a844]">Detail Transaksi</h3>
                             <button type="button" @click="selectedOrder = null" class="text-white/60 hover:text-white text-lg">✕</button>
@@ -734,6 +734,41 @@
                                 <div class="flex justify-between">
                                     <span class="text-white/60">Metode Pembayaran</span>
                                     <span class="text-white" x-text="selectedOrder.metode"></span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-white/60">Status Pembayaran</span>
+                                    <span class="font-semibold text-white" x-text="selectedOrder.pembayaran_status_label || '-'"></span>
+                                </div>
+                                <template x-if="selectedOrder.bukti_url">
+                                    <div class="space-y-2">
+                                        <span class="text-white/60 block">Bukti Pembayaran</span>
+                                        <a :href="selectedOrder.bukti_url" target="_blank"
+                                           class="inline-block text-[#f5a844] underline">Lihat Bukti</a>
+                                        <template x-if="!/\.pdf($|\?)/i.test(selectedOrder.bukti_url)">
+                                            <img :src="selectedOrder.bukti_url" alt="Bukti pembayaran"
+                                                 class="w-full max-h-56 object-contain rounded-lg border border-white/15 bg-white/5">
+                                        </template>
+                                    </div>
+                                </template>
+                                <div x-show="selectedOrder.pembayaran_status === 'menunggu_verifikasi' && selectedOrder.pembayaran_id"
+                                     class="flex gap-2 pt-2">
+                                    <form :action="'/admin/pembayaran/' + selectedOrder.pembayaran_id + '/verifikasi'" method="POST" class="flex-1">
+                                        @csrf
+                                        @method('PATCH')
+                                        <button type="submit"
+                                                class="w-full px-4 py-2 rounded-xl bg-emerald-500 text-white text-xs font-bold hover:bg-emerald-600 transition">
+                                            Verifikasi
+                                        </button>
+                                    </form>
+                                    <form :action="'/admin/pembayaran/' + selectedOrder.pembayaran_id + '/tolak'" method="POST" class="flex-1"
+                                          onsubmit="return confirm('Tolak bukti pembayaran ini?');">
+                                        @csrf
+                                        @method('PATCH')
+                                        <button type="submit"
+                                                class="w-full px-4 py-2 rounded-xl bg-rose-500 text-white text-xs font-bold hover:bg-rose-600 transition">
+                                            Tolak
+                                        </button>
+                                    </form>
                                 </div>
                                 <div class="flex justify-between pt-2 border-t border-white/15">
                                     <span class="text-white/70 font-semibold">Total Harga</span>

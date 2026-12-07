@@ -27,6 +27,13 @@ class OrderStatusController extends Controller
 
         $order->update(['status' => $validated['status']]);
 
+        if ($type === 'joki' && in_array($validated['status'], ['proses', 'selesai'], true)) {
+            $order->pembayarans()
+                ->where('status', 'pending')
+                ->where('metode', '!=', 'bank')
+                ->update(['status' => 'paid']);
+        }
+
         if ($validated['status'] === 'batal' && $statusLama !== 'batal' && $type === 'akun') {
             $order->pembayarans()->where('status', 'pending')->update(['status' => 'batal']);
             $this->kembalikanStok($order);

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\AkunGame;
 use App\Models\PaketJoki;
+use App\Models\Pembayaran;
 use App\Models\PesananJoki;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -41,9 +42,16 @@ class DashboardController extends Controller
         ]);
     }
 
-    public function customer()
+    public function customer(Request $request)
     {
-        $purchases = [];
+        $purchases = Pembayaran::with(['pesananJoki.paketJoki', 'transaksiAkun.akunGame'])
+            ->where(function ($query) use ($request) {
+                $query->whereHas('pesananJoki', fn ($q) => $q->where('user_id', $request->user()->id))
+                    ->orWhereHas('transaksiAkun', fn ($q) => $q->where('user_id', $request->user()->id));
+            })
+            ->latest()
+            ->get();
+
         $favorites = [];
 
         return view('customer.dashboard', compact('purchases', 'favorites'));
