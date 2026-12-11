@@ -730,6 +730,18 @@
                                     <span class="text-white/60 block mb-1">Order Title</span>
                                     <p class="font-semibold text-white bg-white/5 p-2.5 rounded-lg" x-text="selectedOrder.title"></p>
                                 </div>
+                                <template x-if="selectedOrder.quantity && selectedOrder.quantity > 1">
+                                    <div class="flex justify-between">
+                                        <span class="text-white/60">Jumlah Paket</span>
+                                        <span class="font-semibold text-[#f5a844]" x-text="selectedOrder.quantity + ' Paket'"></span>
+                                    </div>
+                                </template>
+                                <template x-if="selectedOrder.catatan">
+                                    <div>
+                                        <span class="text-white/60 block mb-1">Catatan Pembeli</span>
+                                        <p class="text-white/90 bg-white/5 p-2.5 rounded-lg" x-text="selectedOrder.catatan"></p>
+                                    </div>
+                                </template>
                                 <div class="flex justify-between">
                                     <span class="text-white/60">Tanggal Transaksi</span>
                                     <span class="text-white" x-text="selectedOrder.date"></span>

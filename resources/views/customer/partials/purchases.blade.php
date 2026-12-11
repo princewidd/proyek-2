@@ -6,15 +6,25 @@
             $bolehReview = $item->bolehDireviewOleh(auth()->user());
         @endphp
         <div class="bg-[#1e2a44] text-white rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow">
-            <div class="space-y-1">
+            <div class="space-y-1 min-w-0 flex-1">
                 <div class="flex items-center gap-2">
                     <span class="text-xs font-mono text-slate-400">{{ $item->kode_pembayaran ?? 'INV-' . $item->id }}</span>
                     <span class="text-xs text-slate-500">&bull;</span>
                     <span class="text-xs text-slate-400">{{ $item->created_at ? $item->created_at->format('d M Y, H:i') : '-' }}</span>
                 </div>
-                <h4 class="font-bold text-lg">{{ $item->nama_item ?? $item->item ?? 'Pesanan Game' }}</h4>
+                <h4 class=" text-lg break-words max-w-lg">
+                    {{ $item->nama_item ?? $item->item ?? 'Pesanan Game' }}
+                    @if ($item->quantity_joki > 1)
+                        <span class="text-yellow-400 text-sm font-semibold ml-1">({{ $item->quantity_joki }}x)</span>
+                    @endif
+                </h4>
                 <p class="text-sm text-yellow-400 font-semibold">
                     Rp {{ number_format($item->jumlah ?? $item->total ?? 0, 0, ',', '.') }}
+                    @if ($item->quantity_joki > 1)
+                        <span class="text-xs text-slate-400 font-normal ml-1">
+                            ({{ $item->quantity_joki }} paket &times; Rp {{ number_format(($item->jumlah ?? 0) / $item->quantity_joki, 0, ',', '.') }})
+                        </span>
+                    @endif
                 </p>
                 @if ($review)
                     <p class="text-xs text-emerald-300 font-medium pt-1">
@@ -26,8 +36,8 @@
                 @endif
             </div>
 
-            <div class="flex items-center gap-3 self-end sm:self-center flex-wrap">
-                <span class="px-3 py-1 rounded-full text-xs font-semibold border border-yellow-400/40 bg-yellow-400/10 text-yellow-400">
+            <div class="flex items-center gap-3 self-end sm:self-center flex-wrap sm:flex-nowrap sm:shrink-0">
+                <span class="px-3 py-1 rounded-full text-xs font-semibold border border-yellow-400/40 bg-yellow-400/10 text-yellow-400 whitespace-nowrap">
                     {{ $item->status_label ?? ucfirst($item->status ?? 'Pending') }}
                 </span>
 
@@ -36,14 +46,14 @@
                         data-review-url="{{ route('pembayaran.review.store', $item->id) }}"
                         data-review-title="{{ $item->nama_item }}"
                         @click="rating = 5; reviewTarget = { url: $el.dataset.reviewUrl, title: $el.dataset.reviewTitle }"
-                        class="px-4 py-2 rounded-lg bg-yellow-400 text-[#1e2a44] text-xs font-bold hover:bg-yellow-300 transition">
+                        class="px-4 py-2 rounded-lg bg-yellow-400 text-[#1e2a44] text-xs font-bold hover:bg-yellow-300 transition whitespace-nowrap">
                         Beri Ulasan
                     </button>
                 @endif
 
                 @if(isset($item->id))
                     <a href="{{ route('pembayaran.show', $item->id) }}"
-                       class="px-4 py-2 rounded-lg bg-white text-[#1e2a44] text-xs font-bold hover:bg-yellow-400 transition">
+                       class="px-4 py-2 rounded-lg bg-white text-[#1e2a44] text-xs font-bold hover:bg-yellow-400 transition whitespace-nowrap">
                         Detail
                     </a>
                 @endif

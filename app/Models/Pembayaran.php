@@ -71,4 +71,24 @@ class Pembayaran extends Model
             && $order->status === 'selesai'
             && $order->review === null;
     }
+
+    public function getQuantityJokiAttribute(): int
+    {
+        $pesanan = $this->pesananJoki;
+
+        if (! $pesanan) {
+            return 1;
+        }
+
+        if ($pesanan->catatan && preg_match('/^\[Jumlah:\s*(\d+)x\]/i', $pesanan->catatan, $matches)) {
+            return max(1, (int) $matches[1]);
+        }
+
+        $hargaSatuan = (int) ($pesanan->paketJoki?->harga ?? 0);
+        if ($hargaSatuan > 0 && $this->jumlah > $hargaSatuan) {
+            return max(1, (int) round($this->jumlah / $hargaSatuan));
+        }
+
+        return 1;
+    }
 }

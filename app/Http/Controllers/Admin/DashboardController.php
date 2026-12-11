@@ -96,6 +96,18 @@ class DashboardController extends Controller
                 default => 'on_going',
             };
 
+            $hargaSatuan = (int) ($p->paketJoki?->harga ?? 0);
+            $totalHarga = (int) ($pembayaran?->jumlah ?? $hargaSatuan);
+
+            $qty = 1;
+            if ($p->catatan && preg_match('/^\[Jumlah:\s*(\d+)x\]/i', $p->catatan, $matches)) {
+                $qty = max(1, (int) $matches[1]);
+            } elseif ($hargaSatuan > 0 && $totalHarga > $hargaSatuan) {
+                $qty = max(1, (int) round($totalHarga / $hargaSatuan));
+            }
+
+            $baseTitle = $p->paketJoki?->nama_paket ?? 'Paket Joki Terhapus';
+
             return [
                 'id' => 'JKI-'.str_pad((string) $p->id, 6, '0', STR_PAD_LEFT),
                 'type_raw' => 'joki',
@@ -104,11 +116,13 @@ class DashboardController extends Controller
                 'type' => 'Joki',
                 'buyer_name' => $p->user?->name ?? 'Guest Buyer',
                 'buyer_username' => $p->user?->username ?? ($p->email_akun ?? 'customer'),
-                'title' => $p->paketJoki?->nama_paket ?? 'Paket Joki Terhapus',
+                'title' => $qty > 1 ? "{$baseTitle} ({$qty}x)" : $baseTitle,
+                'quantity' => $qty,
+                'catatan' => $p->catatan,
                 'game' => $p->paketJoki?->game ?? '-',
                 'date' => $p->created_at?->format('d F Y, H:i') ?? '-',
                 'timestamp' => $p->created_at?->timestamp ?? 0,
-                'price' => (int) ($p->paketJoki?->harga ?? $pembayaran?->jumlah ?? 0),
+                'price' => $totalHarga,
                 'status_raw' => $statusRaw,
                 'category' => $category,
                 'status_label' => match ($category) {
