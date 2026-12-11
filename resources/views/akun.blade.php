@@ -170,14 +170,6 @@
 
                 <!-- KOLOM KANAN: IDENTITAS TOKO + KARTU HARGA & TOMBOL BELI -->
                 <div class="space-y-4">
-                    <!-- IDENTITAS TOKO / PENJUAL -->
-                    <div class="flex items-center gap-3">
-                        <img src="{{ asset('img/logoLR.png') }}" alt="ZERO SHOP" class="w-11 h-11 object-contain shrink-0">
-                        <div>
-                            <span class="block text-[#1e2a44] text-xl font-bold tracking-wide leading-none">ZERO SHOP</span>
-                            <span class="text-xs text-gray-500 mt-1 block">Official Store</span>
-                        </div>
-                    </div>
 
                     <!-- KARTU HARGA & TOMBOL BELI -->
                     <aside class="rounded-lg bg-[#1e2a44] p-6 sm:p-8 flex flex-col justify-between">
