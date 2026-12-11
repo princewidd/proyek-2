@@ -100,7 +100,14 @@ class BeliController extends Controller
 
     public function show(Request $request, Pembayaran $pembayaran)
     {
-        $pembayaran->load(['transaksiAkun.akunGame', 'transaksiAkun.user', 'pesananJoki.paketJoki', 'pesananJoki.user']);
+        $pembayaran->load([
+            'transaksiAkun.akunGame',
+            'transaksiAkun.user',
+            'transaksiAkun.review',
+            'pesananJoki.paketJoki',
+            'pesananJoki.user',
+            'pesananJoki.review',
+        ]);
 
         $punyaAkses = $pembayaran->transaksiAkun?->user_id === $request->user()->id
             || $pembayaran->pesananJoki?->user_id === $request->user()->id
@@ -127,13 +134,22 @@ class BeliController extends Controller
             }
         }
 
-        $pembayaran = $pembayaran->refresh();
+        $pembayaran = $pembayaran->refresh()->load([
+            'transaksiAkun.akunGame',
+            'transaksiAkun.user',
+            'transaksiAkun.review',
+            'pesananJoki.paketJoki',
+            'pesananJoki.user',
+            'pesananJoki.review',
+        ]);
 
         return view('pembayaran', [
             'pembayaran' => $pembayaran,
             'snapToken' => $pembayaran->snap_token,
             'bolehIsiDataAkun' => $this->bolehIsiDataAkun($request, $pembayaran),
             'bolehUnggahBukti' => $this->bolehUnggahBukti($request, $pembayaran),
+            'bolehReview' => $pembayaran->bolehDireviewOleh($request->user()),
+            'review' => $pembayaran->order()?->review,
         ]);
     }
 
@@ -175,12 +191,12 @@ class BeliController extends Controller
 
         if ($chat) {
             $paketNama = $pesanan->paketJoki?->nama_paket ?? 'Layanan Joki';
-            $orderKode = 'JOK-' . str_pad((string) $pesanan->id, 6, '0', STR_PAD_LEFT);
+            $orderKode = 'JOK-'.str_pad((string) $pesanan->id, 6, '0', STR_PAD_LEFT);
             $pesanOtomatis = "Halo Admin, berikut data akun game untuk pesanan joki saya:\n"
-                . "- Order ID: {$orderKode}\n"
-                . "- Paket: {$paketNama}\n"
-                . "- Email: {$data['email_akun']}\n"
-                . "- Password: {$data['password_akun']}";
+                ."- Order ID: {$orderKode}\n"
+                ."- Paket: {$paketNama}\n"
+                ."- Email: {$data['email_akun']}\n"
+                ."- Password: {$data['password_akun']}";
 
             $chat->detailChats()->create([
                 'pengirim_id' => $user->id,

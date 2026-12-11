@@ -60,6 +60,24 @@
 
             <!-- Area Konten Kanan -->
             <div class="md:col-span-3">
+                @if (session('sukses'))
+                    <div class="mb-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-sm px-4 py-3">
+                        {{ session('sukses') }}
+                    </div>
+                @endif
+
+                @if ($errors->hasAny(['rating', 'komentar', 'review']))
+                    <div class="mb-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm px-4 py-3">
+                        <ul class="list-disc list-inside space-y-1">
+                            @foreach (['rating', 'komentar', 'review'] as $field)
+                                @foreach ($errors->get($field) as $error)
+                                    <li>{{ $error }}</li>
+                                @endforeach
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
+
                 <!-- Tab My Purchase -->
                 <div x-show="activeTab === 'purchase'" x-transition>
                     <div class="flex items-center justify-between mb-4">

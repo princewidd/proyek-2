@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\MorphOne;
 
 class TransaksiAkun extends Model
 {
@@ -23,5 +24,10 @@ class TransaksiAkun extends Model
     public function pembayarans()
     {
         return $this->hasMany(Pembayaran::class);
+    }
+
+    public function review(): MorphOne
+    {
+        return $this->morphOne(Review::class, 'reviewable');
     }
 }

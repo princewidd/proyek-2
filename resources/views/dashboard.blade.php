@@ -862,7 +862,7 @@
                                                 {{ $review->user?->name ?? 'Pembeli' }}
                                             </span>
                                             <span class="text-xs text-[#f5a844] tracking-wider">
-                                                {{ str_repeat('?', $review->rating) }}{{ str_repeat('?', 5 - $review->rating) }}
+                                                {{ str_repeat('★', $review->rating) }}{{ str_repeat('☆', 5 - $review->rating) }}
                                             </span>
                                             <span class="text-[11px] text-white/50">
                                                 � {{ $review->created_at?->format('d F Y, H:i') }}

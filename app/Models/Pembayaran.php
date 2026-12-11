@@ -53,4 +53,22 @@ class Pembayaran extends Model
     {
         return $this->belongsTo(TransaksiAkun::class);
     }
+
+    public function order(): TransaksiAkun|PesananJoki|null
+    {
+        return $this->transaksiAkun ?? $this->pesananJoki;
+    }
+
+    public function bolehDireviewOleh(?User $user): bool
+    {
+        $order = $this->order();
+
+        if (! $user || ! $order) {
+            return false;
+        }
+
+        return $order->user_id === $user->id
+            && $order->status === 'selesai'
+            && $order->review === null;
+    }
 }

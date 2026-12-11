@@ -35,7 +35,7 @@
 
             <div class="flex-1"></div>
 
-            <a href="{{ route('profile.edit') }}" class="text-white/80 hover:text-white p-1">
+            <a href="{{ route('customer.dashboard') }}" class="text-white/80 hover:text-white p-1" title="Dashboard Saya">
                 <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
                     <circle cx="12" cy="12" r="10" />
                     <circle cx="12" cy="9" r="3.2" />

@@ -44,7 +44,12 @@ class DashboardController extends Controller
 
     public function customer(Request $request)
     {
-        $purchases = Pembayaran::with(['pesananJoki.paketJoki', 'transaksiAkun.akunGame'])
+        $purchases = Pembayaran::with([
+            'pesananJoki.paketJoki',
+            'pesananJoki.review',
+            'transaksiAkun.akunGame',
+            'transaksiAkun.review',
+        ])
             ->where(function ($query) use ($request) {
                 $query->whereHas('pesananJoki', fn ($q) => $q->where('user_id', $request->user()->id))
                     ->orWhereHas('transaksiAkun', fn ($q) => $q->where('user_id', $request->user()->id));

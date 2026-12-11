@@ -12,6 +12,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\GameController;
 use App\Http\Controllers\MidtransWebhookController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ReviewController;
 use Illuminate\Support\Facades\Route;
 
 Route::delete('/dashboard/reviews/{review}', [AdminDashboardController::class, 'destroyReview'])
@@ -49,6 +50,9 @@ Route::middleware('auth')->group(function () {
 
     Route::post('/pembayaran/{pembayaran}/bukti', [BeliController::class, 'unggahBukti'])
         ->name('pembayaran.bukti');
+
+    Route::post('/pembayaran/{pembayaran}/review', [ReviewController::class, 'store'])
+        ->name('pembayaran.review.store');
 
     // CHAT PELANGGAN
     Route::middleware('customer')->group(function () {

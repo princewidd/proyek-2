@@ -193,6 +193,67 @@
                 </section>
             @endif
 
+            @if ($review)
+                <section id="ulasan" class="rounded-xl bg-white border border-gray-200 p-6 sm:p-8">
+                    <div class="flex items-center justify-between gap-3">
+                        <h2 class="text-lg sm:text-xl font-semibold text-[#1e2a44]">Ulasan Kamu</h2>
+                        <span class="text-base text-[#f5a844] tracking-wider" aria-label="Rating {{ $review->rating }} dari 5">
+                            {{ str_repeat('★', $review->rating) }}{{ str_repeat('☆', 5 - $review->rating) }}
+                        </span>
+                    </div>
+                    @if ($review->komentar)
+                        <p class="mt-3 text-sm text-gray-700 leading-relaxed">"{{ $review->komentar }}"</p>
+                    @endif
+                    <p class="mt-2 text-xs text-gray-400">Dikirim pada {{ $review->created_at?->format('d M Y, H:i') }}</p>
+                </section>
+            @elseif ($bolehReview)
+                <section id="ulasan" class="rounded-xl bg-white border border-gray-200 p-6 sm:p-8" x-data="{ rating: {{ (int) old('rating', 5) }} }">
+                    <h2 class="text-lg sm:text-xl font-semibold text-[#1e2a44]">Beri Ulasan</h2>
+                    <p class="mt-1 text-sm text-gray-500">Pesanan kamu sudah selesai. Bagikan pengalamanmu untuk membantu pembeli lain.</p>
+
+                    @if ($errors->hasAny(['rating', 'komentar', 'review']))
+                        <div class="mt-4 rounded-lg bg-red-50 border border-red-200 text-red-700 text-sm px-4 py-3">
+                            <ul class="list-disc list-inside space-y-1">
+                                @foreach (['rating', 'komentar', 'review'] as $field)
+                                    @foreach ($errors->get($field) as $error)
+                                        <li>{{ $error }}</li>
+                                    @endforeach
+                                @endforeach
+                            </ul>
+                        </div>
+                    @endif
+
+                    <form method="POST" action="{{ route('pembayaran.review.store', $pembayaran) }}" class="mt-4 space-y-4">
+                        @csrf
+                        <div>
+                            <span class="block text-xs font-semibold text-gray-600 mb-2">Rating</span>
+                            <div class="flex items-center gap-1.5">
+                                @for ($i = 1; $i <= 5; $i++)
+                                    <label class="cursor-pointer">
+                                        <input type="radio" name="rating" value="{{ $i }}" x-model.number="rating" class="sr-only">
+                                        <span class="text-2xl transition select-none"
+                                              :class="rating >= {{ $i }} ? 'text-[#f5a844]' : 'text-gray-300'">★</span>
+                                    </label>
+                                @endfor
+                                <span class="ml-2 text-xs font-semibold text-gray-500" x-text="rating + ' / 5'"></span>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="komentar" class="block text-xs font-semibold text-gray-600 mb-1">Komentar (opsional)</label>
+                            <textarea id="komentar" name="komentar" rows="3" maxlength="1000"
+                                placeholder="Ceritakan pengalaman transaksi atau hasil jokimu..."
+                                class="w-full rounded-lg border-gray-300 text-sm focus:ring-[#f5a844] focus:border-[#f5a844]">{{ old('komentar') }}</textarea>
+                        </div>
+
+                        <button type="submit"
+                            class="w-full inline-flex items-center justify-center px-5 py-3 rounded-xl bg-[#f5a844] text-[#1e2a44] font-bold hover:bg-[#f5b867] transition">
+                            Kirim Ulasan
+                        </button>
+                    </form>
+                </section>
+            @endif
+
         </div>
     </main>
 
