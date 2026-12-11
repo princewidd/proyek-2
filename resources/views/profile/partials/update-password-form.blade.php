@@ -1,47 +1,54 @@
 <section>
-    <header>
-        <h2 class="text-lg font-medium text-gray-900">
-            {{ __('Update Password') }}
+    <header class="border-b border-gray-100 pb-3.5">
+        <h2 class="text-lg font-bold text-[#1e2a44]">
+            Ubah Password
         </h2>
-
-        <p class="mt-1 text-sm text-gray-600">
-            {{ __('Ensure your account is using a long, random password to stay secure.') }}
+        <p class="mt-0.5 text-xs sm:text-sm text-gray-500">
+            Gunakan kombinasi password yang kuat dan unik untuk menjaga keamanan akun Anda.
         </p>
     </header>
 
-    <form method="post" action="{{ route('password.update') }}" class="mt-6 space-y-6">
+    <form method="post" action="{{ route('password.update') }}" class="mt-4 space-y-4">
         @csrf
         @method('put')
 
         <div>
-            <x-input-label for="update_password_current_password" :value="__('Current Password')" />
-            <x-text-input id="update_password_current_password" name="current_password" type="password" class="mt-1 block w-full" autocomplete="current-password" />
-            <x-input-error :messages="$errors->updatePassword->get('current_password')" class="mt-2" />
+            <label for="update_password_current_password" style="display: block; margin-bottom: 6px;" class="text-xs font-bold uppercase tracking-wide text-gray-600">Password Saat Ini</label>
+            <input id="update_password_current_password" name="current_password" type="password" autocomplete="current-password"
+                   class="w-full rounded-xl border border-gray-300 bg-gray-50/60 px-4 py-2.5 text-sm text-gray-900 focus:bg-white focus:border-[#1e2a44] focus:ring-2 focus:ring-[#1e2a44]/20 transition">
+            <x-input-error :messages="$errors->updatePassword->get('current_password')" class="mt-1.5" />
         </div>
 
-        <div>
-            <x-input-label for="update_password_password" :value="__('New Password')" />
-            <x-text-input id="update_password_password" name="password" type="password" class="mt-1 block w-full" autocomplete="new-password" />
-            <x-input-error :messages="$errors->updatePassword->get('password')" class="mt-2" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+                <label for="update_password_password" style="display: block; margin-bottom: 6px;" class="text-xs font-bold uppercase tracking-wide text-gray-600">Password Baru</label>
+                <input id="update_password_password" name="password" type="password" autocomplete="new-password"
+                       class="w-full rounded-xl border border-gray-300 bg-gray-50/60 px-4 py-2.5 text-sm text-gray-900 focus:bg-white focus:border-[#1e2a44] focus:ring-2 focus:ring-[#1e2a44]/20 transition">
+                <x-input-error :messages="$errors->updatePassword->get('password')" class="mt-1.5" />
+            </div>
+
+            <div>
+                <label for="update_password_password_confirmation" style="display: block; margin-bottom: 6px;" class="text-xs font-bold uppercase tracking-wide text-gray-600">Konfirmasi Password</label>
+                <input id="update_password_password_confirmation" name="password_confirmation" type="password" autocomplete="new-password"
+                       class="w-full rounded-xl border border-gray-300 bg-gray-50/60 px-4 py-2.5 text-sm text-gray-900 focus:bg-white focus:border-[#1e2a44] focus:ring-2 focus:ring-[#1e2a44]/20 transition">
+                <x-input-error :messages="$errors->updatePassword->get('password_confirmation')" class="mt-1.5" />
+            </div>
         </div>
 
-        <div>
-            <x-input-label for="update_password_password_confirmation" :value="__('Confirm Password')" />
-            <x-text-input id="update_password_password_confirmation" name="password_confirmation" type="password" class="mt-1 block w-full" autocomplete="new-password" />
-            <x-input-error :messages="$errors->updatePassword->get('password_confirmation')" class="mt-2" />
-        </div>
-
-        <div class="flex items-center gap-4">
-            <x-primary-button>{{ __('Save') }}</x-primary-button>
+        <div class="flex items-center gap-4 pt-1">
+            <button type="submit"
+                    class="px-5 py-2.5 rounded-xl bg-[#1e2a44] hover:bg-[#2a3a5c] text-white text-sm font-semibold shadow-sm transition">
+                Update Password
+            </button>
 
             @if (session('status') === 'password-updated')
-                <p
-                    x-data="{ show: true }"
-                    x-show="show"
-                    x-transition
-                    x-init="setTimeout(() => show = false, 2000)"
-                    class="text-sm text-gray-600"
-                >{{ __('Saved.') }}</p>
+                <p x-data="{ show: true }"
+                   x-show="show"
+                   x-transition
+                   x-init="setTimeout(() => show = false, 2500)"
+                   class="text-xs font-semibold text-emerald-600 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-lg">
+                    Password berhasil diperbarui.
+                </p>
             @endif
         </div>
     </form>

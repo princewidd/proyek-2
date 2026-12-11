@@ -60,6 +60,9 @@
     orderSearch: '',
     copiedId: '',
     selectedOrder: null,
+    cancelModalOrder: null,
+    cancelModalSelectEl: null,
+    deleteModalListing: null,
     orders: @js($allOrders),
 
     get filteredOrders() {
@@ -118,7 +121,7 @@
         return 'Rp ' + Number(num || 0).toLocaleString('id-ID');
     },
 
-    async updateOrderStatus(order, status) {
+    async executeOrderStatusUpdate(order, status) {
         if (!order.type_raw || status === order.status_raw) return;
 
         const sebelumnya = order.status_raw;
@@ -194,8 +197,10 @@
                 </svg>
                 <span x-show="unread > 0"
                       x-cloak
-                      x-text="unread > 99 ? '99+' : unread"
-                      class="absolute -top-1 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[10px] font-bold flex items-center justify-center shadow">
+                      style="position: absolute; top: -3px; right: -5px; min-width: 17px; height: 17px; border-radius: 9999px; background-color: #ef4444; color: #ffffff; box-shadow: 0 1px 3px rgba(0,0,0,0.4);">
+                    <span x-text="unread > 99 ? '99+' : unread"
+                          style="display: flex; align-items: center; justify-content: center; width: 100%; height: 17px; padding: 0 4px; font-size: 10px; font-weight: 700; line-height: 1;">
+                    </span>
                 </span>
             </a>
 
@@ -394,21 +399,19 @@
                                 </a>
 
                                 <!-- TOMBOL DELETE -->
-                                <form action="{{ route('admin.akun.destroy', $listing->id) }}" method="POST"
-                                    onsubmit="return confirm('Yakin ingin menghapus akun ini?')">
-                                    @csrf
-                                    @method('DELETE')
-
-                                    <button type="submit" style="color: #f87171;"
-                                        class="p-2 rounded-lg hover:bg-red-500/15 hover:text-red-400 transition"
-                                        title="Hapus">
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2"
-                                            viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round"
-                                                d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                                        </svg>
-                                    </button>
-                                </form>
+                                <button type="button" style="color: #f87171;"
+                                    @click="deleteModalListing = {
+                                        url: @js(route('admin.akun.destroy', $listing->id)),
+                                        title: @js($listing->judul ?? $listing->title ?? 'Akun #' . $listing->id)
+                                    }"
+                                    class="p-2 rounded-lg hover:bg-red-500/15 hover:text-red-400 transition"
+                                    title="Hapus">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2"
+                                        viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                            d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                    </svg>
+                                </button>
 
                             </div>
                         </div>
@@ -603,7 +606,7 @@
                                     <div class="flex items-center justify-between md:justify-end gap-2">
                                         <select
                                             :value="order.status_raw"
-                                            @change="updateOrderStatus(order, $event.target.value)"
+                                            @change="if ($event.target.value === 'batal') { $event.target.value = order.status_raw; cancelModalOrder = order; } else { executeOrderStatusUpdate(order, $event.target.value); }"
                                             style="padding: 5px 28px 5px 12px;"
                                             class="rounded-full text-[11px] font-semibold border whitespace-nowrap cursor-pointer appearance-none bg-no-repeat bg-[right_0.6rem_center]"
                                             :class="order.category === 'completed'
@@ -786,6 +789,41 @@
                     </div>
                 </div>
 
+                <!-- Modal Konfirmasi Pembatalan Order -->
+                <div x-show="cancelModalOrder" x-cloak @keydown.escape.window="cancelModalOrder = null"
+                    class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
+                    @click.self="cancelModalOrder = null">
+                    <div style="max-width: 380px; width: 100%;" class="bg-[#1e2a44] text-white rounded-2xl shadow-xl p-6 border border-white/15">
+                        <div class="flex items-center gap-3 pb-3 border-b border-white/15">
+                            <div class="w-10 h-10 rounded-full bg-rose-500/20 text-rose-400 flex items-center justify-center shrink-0">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"/>
+                                </svg>
+                            </div>
+                            <div>
+                                <h3 class="text-base font-bold text-white">Batalkan Pesanan?</h3>
+                                <p class="text-[11px] text-white/60" x-text="cancelModalOrder ? 'Order ID: ' + cancelModalOrder.id : ''"></p>
+                            </div>
+                        </div>
+
+                        <p class="mt-4 text-xs text-white/80 leading-relaxed">
+                            Apakah Anda yakin ingin membatalkan pesanan <span class="font-bold text-[#f5a844]" x-text="cancelModalOrder?.title"></span> milik <span class="font-semibold text-white" x-text="cancelModalOrder?.buyer_name"></span>? Pesanan yang dibatalkan akan dihapus dari daftar aktif.
+                        </p>
+
+                        <div class="mt-6 flex items-center justify-end gap-2.5">
+                            <button type="button" @click="cancelModalOrder = null"
+                                class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold transition">
+                                Tidak
+                            </button>
+                            <button type="button"
+                                @click="const target = cancelModalOrder; cancelModalOrder = null; executeOrderStatusUpdate(target, 'batal');"
+                                class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold shadow-sm transition">
+                                Ya, Batalkan
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
             </section>
 
                                     <!-- REVIEWS -->
@@ -863,6 +901,44 @@
 
         </div>
     </main>
+
+    <!-- Modal Konfirmasi Hapus Listing -->
+    <div x-show="deleteModalListing" x-cloak @keydown.escape.window="deleteModalListing = null"
+        class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
+        @click.self="deleteModalListing = null">
+        <div style="max-width: 380px; width: 100%;" class="bg-[#1e2a44] text-white rounded-2xl shadow-xl p-6 border border-white/15">
+            <div class="flex items-center gap-3 pb-3 border-b border-white/15">
+                <div class="w-10 h-10 rounded-full bg-rose-500/20 text-rose-400 flex items-center justify-center shrink-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                    </svg>
+                </div>
+                <div>
+                    <h3 class="text-base font-bold text-white">Hapus Listing Akun?</h3>
+                    <p class="text-[11px] text-white/60">Tindakan ini tidak dapat dibatalkan</p>
+                </div>
+            </div>
+
+            <p class="mt-4 text-xs text-white/80 leading-relaxed">
+                Apakah Anda yakin ingin menghapus listing <span class="font-bold text-[#f5a844]" x-text="deleteModalListing?.title"></span>? Data akun beserta gambarnya akan dihapus permanen.
+            </p>
+
+            <div class="mt-6 flex items-center justify-end gap-2.5">
+                <button type="button" @click="deleteModalListing = null"
+                    class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold transition">
+                    Tidak
+                </button>
+                <form :action="deleteModalListing?.url" method="POST" class="inline">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit"
+                        class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold shadow-sm transition">
+                        Ya, Hapus
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
 
     <!-- FOOTER -->
     <footer class="bg-[#1e2a44] shrink-0">
