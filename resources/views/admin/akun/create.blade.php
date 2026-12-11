@@ -101,6 +101,7 @@
                 @csrf
                 <input type="hidden" name="status" value="tersedia">
                 <input type="hidden" name="game" :value="selectedGame" required>
+                <input type="hidden" name="kategori" :value="selectedJokiCategory" :required="category === 'joki'">
 
                 <!-- ================= STEP 1: SELECT CATEGORY ================= -->
                 <div class="step-row pb-8 border-b border-gray-200">
@@ -159,6 +160,60 @@
                                 </p>
                             </div>
                         </button>
+                    </div>
+                </div>
+
+                <!-- ================= STEP 1B: SELECT JOKI SERVICE ================= -->
+                <div x-show="category === 'joki'" x-cloak class="step-row pb-8 border-b border-gray-200">
+                    <div style="display: flex; align-items: flex-start; gap: 14px;">
+                        <span
+                            class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold shrink-0 mt-0.5 shadow-sm transition"
+                            :class="selectedJokiCategory ? 'bg-[#1e2a44] text-[#f5a844] border-2 border-[#f5a844]' : 'bg-white border-2 border-gray-300 text-gray-600'"
+                        >
+                            +
+                        </span>
+                        <div>
+                            <h2 class="text-sm font-bold text-[#1e2a44]">Select Joki Service</h2>
+                            <p class="text-xs text-gray-500 mt-1 leading-relaxed">Pilih kategori layanan joki agar paket masuk ke fitur yang sesuai.</p>
+                            <div x-show="selectedJokiCategory" class="mt-2.5 inline-flex items-center text-xs font-bold text-[#1e2a44] bg-[#f5a844] px-3 py-1 rounded-full shadow-sm">
+                                <span x-text="jokiCategories[selectedJokiCategory] || ''"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        @php
+                            $jokiDescs = [
+                                'leveling-account' => 'Boost account level & AR',
+                                'leveling-character' => 'Upgrade & ascend characters',
+                                'maintenance-account' => 'Daily quests, stamina & events',
+                                'explorasi' => 'Unlock maps, chests & waypoints',
+                                'quest' => 'Main story & world quests',
+                            ];
+                        @endphp
+                        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(195px, 1fr)); gap: 12px;">
+                            @foreach (\App\Models\PaketJoki::KATEGORI as $key => $label)
+                                <button
+                                    type="button"
+                                    @click="selectedJokiCategory = @js($key)"
+                                    style="padding: 14px 16px;"
+                                    class="w-full text-left rounded-2xl border-2 transition shadow-sm"
+                                    :class="selectedJokiCategory === @js($key)
+                                        ? 'bg-[#1e2a44] border-[#f5a844] text-white'
+                                        : 'bg-white border-gray-200 text-gray-700 hover:border-[#1e2a44]/40'"
+                                >
+                                    <p class="text-xs font-bold" :class="selectedJokiCategory === @js($key) ? 'text-[#f5a844]' : 'text-[#1e2a44]'">
+                                        {{ $label }}
+                                    </p>
+                                    <p class="text-[11px] mt-1 leading-snug" :class="selectedJokiCategory === @js($key) ? 'text-white/75' : 'text-gray-500'">
+                                        {{ $jokiDescs[$key] ?? 'Custom joki service' }}
+                                    </p>
+                                </button>
+                            @endforeach
+                        </div>
+                        @error('kategori')
+                            <p class="text-xs text-red-600 mt-2">{{ $message }}</p>
+                        @enderror
                     </div>
                 </div>
 
@@ -339,18 +394,7 @@
 
                             <!-- Joki: Kategori & Estimasi -->
                             <div x-show="category === 'joki'" x-cloak style="display: flex; flex-direction: column; gap: 18px;">
-                                <div>
-                                    <label class="field-label text-xs font-semibold text-white">Kategori Joki</label>
-                                    <select
-                                        name="kategori"
-                                        class="w-full rounded-xl bg-[#2a3a5c] border border-white/20 px-3.5 py-2.5 text-sm text-white focus:border-[#f5a844] focus:ring-1 focus:ring-[#f5a844] focus:outline-none"
-                                    >
-                                        <option value="">— Pilih Kategori —</option>
-                                        @foreach (\App\Models\PaketJoki::KATEGORI as $key => $label)
-                                            <option value="{{ $key }}" @selected(old('kategori') === $key)>{{ $label }}</option>
-                                        @endforeach
-                                    </select>
-                                </div>
+
                                 <div>
                                     <label class="field-label text-xs font-semibold text-white">Estimasi Waktu</label>
                                     <input
@@ -503,7 +547,9 @@
     <script>
         function listingForm() {
             return {
-                category: 'accounts',
+                category: @js(old('kategori') ? 'joki' : 'accounts'),
+                selectedJokiCategory: @js(old('kategori', 'leveling-account')),
+                jokiCategories: @js(\App\Models\PaketJoki::KATEGORI),
                 judul: @js(old('judul')),
                 gameSearch: '',
                 selectedGame: @js(old('game', $games[0]['name'] ?? '')),
