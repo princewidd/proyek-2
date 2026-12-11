@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\ChatAdminController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\OrderStatusController;
 use App\Http\Controllers\Admin\PaketJokiController;
+use App\Http\Controllers\Admin\PaymentVerificationController;
 use App\Http\Controllers\BeliController;
 use App\Http\Controllers\ChatController;
 use App\Http\Controllers\DashboardController;
@@ -43,18 +44,26 @@ Route::middleware('auth')->group(function () {
     Route::get('/pembayaran/{pembayaran}', [BeliController::class, 'show'])
         ->name('pembayaran.show');
 
+    Route::post('/pembayaran/{pembayaran}/data-akun', [BeliController::class, 'simpanDataAkun'])
+        ->name('pembayaran.data-akun');
+
+    Route::post('/pembayaran/{pembayaran}/bukti', [BeliController::class, 'unggahBukti'])
+        ->name('pembayaran.bukti');
+
     // CHAT PELANGGAN
-    Route::get('/chat', [ChatController::class, 'index'])
-        ->name('chat');
+    Route::middleware('customer')->group(function () {
+        Route::get('/chat', [ChatController::class, 'index'])
+            ->name('chat');
 
-    Route::get('/chat/unread-count', [ChatController::class, 'unreadCount'])
-        ->name('chat.unread');
+        Route::get('/chat/unread-count', [ChatController::class, 'unreadCount'])
+            ->name('chat.unread');
 
-    Route::get('/chat/poll', [ChatController::class, 'poll'])
-        ->name('chat.poll');
+        Route::get('/chat/poll', [ChatController::class, 'poll'])
+            ->name('chat.poll');
 
-    Route::post('/chat/messages', [ChatController::class, 'send'])
-        ->name('chat.send');
+        Route::post('/chat/messages', [ChatController::class, 'send'])
+            ->name('chat.send');
+    });
 });
 
 // DASHBOARD ADMIN
@@ -84,6 +93,12 @@ Route::middleware(['auth', 'verified', 'admin'])->group(function () {
 
     Route::patch('/admin/orders/{type}/{id}/status', [OrderStatusController::class, 'update'])
         ->name('admin.orders.status');
+
+    Route::patch('/admin/pembayaran/{pembayaran}/verifikasi', [PaymentVerificationController::class, 'verifikasi'])
+        ->name('admin.pembayaran.verifikasi');
+
+    Route::patch('/admin/pembayaran/{pembayaran}/tolak', [PaymentVerificationController::class, 'tolak'])
+        ->name('admin.pembayaran.tolak');
 
     Route::get('/admin/chat', [ChatAdminController::class, 'index'])
         ->name('admin.chat');

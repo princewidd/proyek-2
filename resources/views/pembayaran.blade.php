@@ -18,7 +18,7 @@
                     <img src="{{ asset('img/beranda/zeroshop-white-49a3bd4-1.png') }}" alt="ZERO SHOP" class="h-9 w-9 rounded object-cover">
                     <span class="text-white font-bold text-lg tracking-wide">ZERO SHOP</span>
                 </a>
-                <a href="{{ route('dashboard') }}" class="text-sm text-white/90 hover:text-white">Pesanan Saya</a>
+                <a href="{{ auth()->user()->role === 'admin' ? route('dashboard') : route('customer.dashboard') }}" class="text-sm text-white/90 hover:text-white">Pesanan Saya</a>
             </div>
         </div>
     </header>
@@ -36,7 +36,7 @@
             <section class="rounded-xl bg-[#1e2a44] text-white p-6 sm:p-8">
                 <div class="flex items-center justify-between gap-3">
                     <h1 class="text-lg sm:text-xl font-semibold">Status Pembayaran</h1>
-                    <span class="inline-flex px-3 py-1 rounded-full text-xs font-semibold text-[#f5a844] border border-[#f5a844]/60">{{ ucfirst($pembayaran->status) }}</span>
+                    <span class="inline-flex px-3 py-1 rounded-full text-xs font-semibold text-[#f5a844] border border-[#f5a844]/60">{{ $pembayaran->status_label }}</span>
                 </div>
 
                 <dl class="mt-5 space-y-3 text-sm sm:text-base">
@@ -66,7 +66,7 @@
                     @if ($pembayaran->metode === 'qris' && ($snapToken || $pembayaran->status !== 'pending'))
                         Klik "Bayar Sekarang" untuk membuka QRIS — scan dengan aplikasi mobile banking atau e-wallet kamu. Setelah dibayar, status pesanan otomatis terupdate.
                     @else
-                        Pesanan kamu menunggu konfirmasi admin. Setelah pembayaran dikonfirmasi, {{ $pembayaran->pesananJoki ? 'pilot akan mulai bekerja di akunmu' : 'data akun akan dikirim' }}. Fitur upload bukti pembayaran menyusul.
+                        Pesanan kamu menunggu konfirmasi admin. Setelah pembayaran dikonfirmasi, {{ $pembayaran->pesananJoki ? 'pilot akan mulai bekerja di akunmu' : 'data akun akan dikirim' }}.
                     @endif
                 </div>
 
@@ -88,10 +88,110 @@
                     <a href="{{ route('game.akun.show', ['slug' => \Illuminate\Support\Str::slug($pembayaran->transaksiAkun->akunGame->game), 'akun' => $pembayaran->transaksiAkun->akunGame->id]) }}"
                        class="inline-block mt-5 text-sm text-[#f5a844] hover:underline">&larr; Kembali ke detail akun</a>
                 @elseif ($pembayaran->pesananJoki)
-                    <a href="{{ route('dashboard') }}"
+                    <a href="{{ auth()->user()->role === 'admin' ? route('dashboard') : route('customer.dashboard') }}"
                        class="inline-block mt-5 text-sm text-[#f5a844] hover:underline">Lihat pesanan saya &rarr;</a>
                 @endif
             </section>
+
+            @if ($pembayaran->metode === 'bank')
+                <section class="rounded-xl bg-white border border-gray-200 p-6 sm:p-8">
+                    <h2 class="text-lg sm:text-xl font-semibold text-[#1e2a44]">Pembayaran Bank Transfer</h2>
+
+                    <div class="mt-3 rounded-lg bg-gray-50 border border-gray-200 p-4 text-sm">
+                        <p class="text-gray-600">Transfer ke rekening berikut:</p>
+                        <p class="mt-2 font-bold text-[#1e2a44]">
+                            {{ config('pembayaran.bank.nama') }} — {{ config('pembayaran.bank.nomor') }}
+                        </p>
+                        <p class="text-gray-500">a.n. {{ config('pembayaran.bank.atas_nama') }}</p>
+                        <p class="mt-2 text-xs text-gray-500">
+                            Nominal: Rp {{ number_format($pembayaran->jumlah, 0, ',', '.') }} ·
+                            Berita transfer: {{ $pembayaran->kode_pembayaran }}
+                        </p>
+                    </div>
+
+                    @if ($pembayaran->bukti)
+                        <div class="mt-4">
+                            <p class="text-xs font-semibold text-gray-600 mb-1">Bukti terunggah</p>
+                            <a href="{{ $pembayaran->bukti_url }}" target="_blank"
+                               class="text-sm text-[#1e2a44] underline">Lihat bukti pembayaran</a>
+                            @unless (\Illuminate\Support\Str::endsWith(strtolower($pembayaran->bukti), '.pdf'))
+                                <img src="{{ $pembayaran->bukti_url }}" alt="Bukti pembayaran"
+                                     class="mt-2 w-full max-h-56 object-contain rounded-lg border border-gray-200 bg-gray-50">
+                            @endunless
+                        </div>
+                    @endif
+
+                    @if ($bolehUnggahBukti)
+                        <form method="POST" action="{{ route('pembayaran.bukti', $pembayaran) }}"
+                              enctype="multipart/form-data" class="mt-4 space-y-3">
+                            @csrf
+                            <input type="file" name="bukti" accept=".jpg,.jpeg,.png,.pdf" required
+                                   class="block w-full text-sm text-gray-600 file:mr-3 file:px-3 file:py-2 file:rounded-lg file:border-0 file:bg-[#1e2a44] file:text-white file:text-xs file:font-semibold">
+                            @error('bukti')
+                                <p class="text-xs text-red-600">{{ $message }}</p>
+                            @enderror
+                            <button type="submit"
+                                    class="w-full inline-flex items-center justify-center px-5 py-3 rounded-xl bg-[#f5a844] text-[#1e2a44] font-bold hover:bg-[#f5b867] transition">
+                                {{ $pembayaran->bukti ? 'Ganti Bukti' : 'Unggah Bukti' }}
+                            </button>
+                            <p class="text-xs text-gray-400">JPG/PNG/PDF, maks 2MB.</p>
+                        </form>
+                    @elseif ($pembayaran->status === 'menunggu_verifikasi')
+                        <p class="mt-4 text-sm text-amber-600">Bukti sedang menunggu verifikasi admin.</p>
+                    @elseif ($pembayaran->status === 'paid')
+                        <p class="mt-4 text-sm text-emerald-600 font-medium">Pembayaran sudah diverifikasi.</p>
+                    @elseif ($pembayaran->status === 'batal')
+                        <p class="mt-4 text-sm text-rose-600">Pembayaran dibatalkan.</p>
+                    @endif
+                </section>
+            @endif
+
+            @if ($pembayaran->pesananJoki)
+                <section class="rounded-xl bg-white border border-gray-200 p-6 sm:p-8">
+                    <h2 class="text-lg sm:text-xl font-semibold text-[#1e2a44]">Data Akun Game</h2>
+
+                    @if ($bolehIsiDataAkun)
+                        <p class="mt-1 text-sm text-gray-500">
+                            Pembayaran sudah dikonfirmasi. Isi email &amp; password akun game supaya pilot bisa mulai memproses pesananmu.
+                        </p>
+
+                        @if ($errors->any())
+                            <div class="mt-4 rounded-lg bg-red-50 border border-red-200 text-red-700 text-sm px-4 py-3">
+                                <ul class="list-disc list-inside space-y-1">
+                                    @foreach ($errors->all() as $error)
+                                        <li>{{ $error }}</li>
+                                    @endforeach
+                                </ul>
+                            </div>
+                        @endif
+
+                        <form method="POST" action="{{ route('pembayaran.data-akun', $pembayaran) }}" class="mt-4 space-y-4">
+                            @csrf
+                            <div>
+                                <label for="email_akun" class="block text-xs font-semibold text-gray-600 mb-1">Email Akun Game</label>
+                                <input id="email_akun" type="email" name="email_akun" value="{{ old('email_akun') }}" required
+                                    placeholder="Email akun game"
+                                    class="w-full rounded-lg border-gray-300 text-sm focus:ring-[#f5a844] focus:border-[#f5a844]">
+                            </div>
+                            <div>
+                                <label for="password_akun" class="block text-xs font-semibold text-gray-600 mb-1">Password Akun Game</label>
+                                <input id="password_akun" type="password" name="password_akun" required
+                                    placeholder="Password akun game"
+                                    class="w-full rounded-lg border-gray-300 text-sm focus:ring-[#f5a844] focus:border-[#f5a844]">
+                            </div>
+                            <button type="submit"
+                                class="w-full inline-flex items-center justify-center px-5 py-3 rounded-xl bg-[#f5a844] text-[#1e2a44] font-bold hover:bg-[#f5b867] transition">
+                                Simpan Data Akun
+                            </button>
+                            <p class="text-xs text-gray-400">Password akun dienkripsi dan hanya dipakai untuk proses piloting.</p>
+                        </form>
+                    @elseif (filled($pembayaran->pesananJoki->email_akun))
+                        <p class="mt-2 text-sm text-emerald-600 font-medium">Data akun sudah tersimpan. Pilot akan segera memproses pesananmu.</p>
+                    @else
+                        <p class="mt-2 text-sm text-gray-500">Form untuk mengisi email &amp; password akun game akan muncul setelah pembayaran dikonfirmasi.</p>
+                    @endif
+                </section>
+            @endif
 
         </div>
     </main>

@@ -15,7 +15,7 @@
 
             <div class="flex items-center gap-3 self-end sm:self-center">
                 <span class="px-3 py-1 rounded-full text-xs font-semibold border border-yellow-400/40 bg-yellow-400/10 text-yellow-400">
-                    {{ ucfirst($item->status ?? 'Pending') }}
+                    {{ $item->status_label ?? ucfirst($item->status ?? 'Pending') }}
                 </span>
 
                 @if(isset($item->id))

@@ -10,6 +10,7 @@ use App\Models\TransaksiAkun;
 use App\Services\MidtransService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class BeliController extends Controller
@@ -63,8 +64,6 @@ class BeliController extends Controller
             'paket_joki_id' => ['required', 'exists:paket_joki,id'],
             'quantity' => ['nullable', 'integer', 'min:1', 'max:99'],
             'metode' => ['required', 'in:qris,bank'],
-            'email_akun' => ['required', 'email'],
-            'password_akun' => ['required', 'string'],
             'catatan' => ['nullable', 'string'],
         ]);
 
@@ -74,14 +73,12 @@ class BeliController extends Controller
 
         $catatan = trim((string) ($data['catatan'] ?? ''));
         if ($qty > 1) {
-            $catatan = "[Jumlah: {$qty}x]" . ($catatan !== '' ? " {$catatan}" : '');
+            $catatan = "[Jumlah: {$qty}x]".($catatan !== '' ? " {$catatan}" : '');
         }
 
         $pesanan = PesananJoki::create([
             'user_id' => $request->user()->id,
             'paket_joki_id' => $paketJoki->id,
-            'email_akun' => $data['email_akun'],
-            'password_akun' => $data['password_akun'],
             'catatan' => $catatan !== '' ? $catatan : null,
             'status' => 'pending',
         ]);
@@ -128,9 +125,101 @@ class BeliController extends Controller
             }
         }
 
+        $pembayaran = $pembayaran->refresh();
+
         return view('pembayaran', [
-            'pembayaran' => $pembayaran->refresh(),
+            'pembayaran' => $pembayaran,
             'snapToken' => $pembayaran->snap_token,
+            'bolehIsiDataAkun' => $this->bolehIsiDataAkun($request, $pembayaran),
+            'bolehUnggahBukti' => $this->bolehUnggahBukti($request, $pembayaran),
         ]);
+    }
+
+    public function simpanDataAkun(Request $request, Pembayaran $pembayaran)
+    {
+        $pesanan = $pembayaran->pesananJoki;
+
+        abort_unless($pesanan !== null, 404);
+        abort_unless($pesanan->user_id === $request->user()->id, 403);
+        abort_unless($this->sudahDibayar($pembayaran), 403);
+
+        if (filled($pesanan->email_akun)) {
+            return back()->withErrors(['email_akun' => 'Data akun sudah pernah diisi.']);
+        }
+
+        $data = $request->validate([
+            'email_akun' => ['required', 'email', 'max:255'],
+            'password_akun' => ['required', 'string', 'max:255'],
+        ]);
+
+        $pesanan->update([
+            'email_akun' => $data['email_akun'],
+            'password_akun' => $data['password_akun'],
+        ]);
+
+        return back()->with('sukses', 'Data akun berhasil disimpan. Pilot akan segera memproses pesananmu.');
+    }
+
+    public function unggahBukti(Request $request, Pembayaran $pembayaran)
+    {
+        $pemilikId = $pembayaran->pesananJoki?->user_id ?? $pembayaran->transaksiAkun?->user_id;
+
+        abort_unless($pemilikId !== null && $pemilikId === $request->user()->id, 403);
+        abort_unless($pembayaran->metode === 'bank', 403);
+        abort_unless(in_array($pembayaran->status, ['pending', 'menunggu_verifikasi'], true), 403);
+
+        $request->validate([
+            'bukti' => ['required', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:2048'],
+        ]);
+
+        $lama = $pembayaran->bukti;
+        $path = $request->file('bukti')->store('bukti-pembayaran', 'public');
+
+        $diperbarui = Pembayaran::whereKey($pembayaran->id)
+            ->whereIn('status', ['pending', 'menunggu_verifikasi'])
+            ->update([
+                'bukti' => $path,
+                'status' => 'menunggu_verifikasi',
+            ]);
+
+        if ($diperbarui !== 1) {
+            Storage::disk('public')->delete($path);
+            abort(403);
+        }
+
+        if ($lama) {
+            Storage::disk('public')->delete($lama);
+        }
+
+        return back()->with('sukses', 'Bukti pembayaran berhasil diunggah. Menunggu verifikasi admin.');
+    }
+
+    private function bolehIsiDataAkun(Request $request, Pembayaran $pembayaran): bool
+    {
+        $pesanan = $pembayaran->pesananJoki;
+
+        return $pesanan !== null
+            && $pesanan->user_id === $request->user()->id
+            && $this->sudahDibayar($pembayaran)
+            && blank($pesanan->email_akun);
+    }
+
+    private function bolehUnggahBukti(Request $request, Pembayaran $pembayaran): bool
+    {
+        $pemilikId = $pembayaran->pesananJoki?->user_id ?? $pembayaran->transaksiAkun?->user_id;
+
+        return $pemilikId !== null
+            && $pemilikId === $request->user()->id
+            && $pembayaran->metode === 'bank'
+            && in_array($pembayaran->status, ['pending', 'menunggu_verifikasi'], true);
+    }
+
+    private function sudahDibayar(Pembayaran $pembayaran): bool
+    {
+        if ($pembayaran->status === 'paid') {
+            return true;
+        }
+
+        return in_array($pembayaran->pesananJoki?->status, ['proses', 'menunggu_verifikasi', 'selesai'], true);
     }
 }

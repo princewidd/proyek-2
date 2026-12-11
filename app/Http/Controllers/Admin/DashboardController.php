@@ -78,6 +78,10 @@ class DashboardController extends Controller
                     default => ucfirst($statusRaw),
                 },
                 'metode' => $pembayaran?->metode ?? 'Manual / Midtrans',
+                'pembayaran_id' => $pembayaran?->id,
+                'pembayaran_status' => $pembayaran?->status,
+                'pembayaran_status_label' => $pembayaran?->status_label,
+                'bukti_url' => $pembayaran?->bukti_url,
             ];
         });
 
@@ -113,6 +117,10 @@ class DashboardController extends Controller
                     default => ucfirst($statusRaw),
                 },
                 'metode' => $pembayaran?->metode ?? 'Manual / Midtrans',
+                'pembayaran_id' => $pembayaran?->id,
+                'pembayaran_status' => $pembayaran?->status,
+                'pembayaran_status_label' => $pembayaran?->status_label,
+                'bukti_url' => $pembayaran?->bukti_url,
             ];
         });
 

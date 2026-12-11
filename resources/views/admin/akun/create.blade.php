@@ -255,7 +255,7 @@
                                 <button
                                     type="button"
                                     x-show="!gameSearch || @js(strtolower($g['name'])).includes(gameSearch.toLowerCase())"
-                                    @click="selectedGame = @js($g['name'])"
+                                    @click="selectGame(@js($g['name']))"
                                     class="group relative rounded-xl overflow-hidden border-2 text-left transition focus:outline-none bg-[#162035]"
                                     :class="selectedGame === @js($g['name'])
                                         ? 'border-[#f5a844] ring-2 ring-[#f5a844]/40'
@@ -263,7 +263,7 @@
                                 >
                                     <div style="height: 88px;" class="w-full bg-[#2a3a5c] overflow-hidden">
                                         <img
-                                            src="{{ asset('img/beranda/' . $g['img']) }}"
+                                            src="{{ $g['gambar_url'] }}"
                                             alt="{{ $g['name'] }}"
                                             class="w-full h-full object-cover group-hover:scale-105 transition duration-200"
                                         >
@@ -279,6 +279,53 @@
                                     </div>
                                 </button>
                             @endforeach
+                        </div>
+
+                        <!-- Tambah game baru -->
+                        <div class="border-t border-white/10 pt-4">
+                            <button
+                                type="button"
+                                @click="toggleNewGame()"
+                                class="inline-flex items-center gap-2 text-xs font-bold text-[#f5a844] hover:text-[#f5b867] transition"
+                            >
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+                                </svg>
+                                <span x-text="showNewGame ? 'Batal tambah game baru' : 'Game tidak ada di daftar? Tambah game baru'"></span>
+                            </button>
+
+                            <div x-show="showNewGame" x-cloak class="mt-3" style="display: flex; flex-direction: column; gap: 12px;">
+                                <div>
+                                    <label class="field-label text-xs font-semibold text-white">Nama Game Baru</label>
+                                    <input
+                                        type="text"
+                                        name="new_game_name"
+                                        x-model="newGameName"
+                                        @input="onNewGameNameInput()"
+                                        :disabled="!showNewGame"
+                                        placeholder="Contoh: Apex Legends"
+                                        class="w-full rounded-xl bg-white/10 border border-white/20 px-3.5 py-2.5 text-sm text-white placeholder-white/40 focus:border-[#f5a844] focus:ring-1 focus:ring-[#f5a844] focus:outline-none"
+                                    >
+                                    @error('new_game_name')
+                                        <p class="text-xs text-red-300 mt-1">{{ $message }}</p>
+                                    @enderror
+                                </div>
+
+                                <div>
+                                    <label class="field-label text-xs font-semibold text-white">Gambar Game</label>
+                                    <input
+                                        type="file"
+                                        name="new_game_img"
+                                        accept="image/*"
+                                        :disabled="!showNewGame"
+                                        class="w-full text-xs text-white/80 file:mr-3 file:rounded-lg file:border-0 file:bg-[#f5a844] file:px-3 file:py-2 file:text-[#1e2a44] file:text-xs file:font-bold"
+                                    >
+                                    <p class="text-[11px] text-white/50 mt-1">Wajib kalau menambah game baru. JPG/PNG/WEBP maks 2MB.</p>
+                                    @error('new_game_img')
+                                        <p class="text-xs text-red-300 mt-1">{{ $message }}</p>
+                                    @enderror
+                                </div>
+                            </div>
                         </div>
 
                         @error('game')
@@ -552,12 +599,37 @@
                 jokiCategories: @js(\App\Models\PaketJoki::KATEGORI),
                 judul: @js(old('judul')),
                 gameSearch: '',
-                selectedGame: @js(old('game', $games[0]['name'] ?? '')),
+                selectedGame: @js(old('game', $games->first()?->name ?? '')),
+                showNewGame: @js((bool) old('new_game_name')),
+                newGameName: @js(old('new_game_name', '')),
                 multipleQuantity: @js((bool) old('multiple_quantity', false)),
                 tags: @js(old('tags', [])),
                 tagInput: '',
                 mainPreview: null,
                 extraPreviews: Array(7).fill(null),
+
+                selectGame(name) {
+                    this.selectedGame = name;
+                    this.showNewGame = false;
+                    this.newGameName = '';
+                },
+
+                toggleNewGame() {
+                    this.showNewGame = !this.showNewGame;
+
+                    if (this.showNewGame) {
+                        this.selectedGame = this.newGameName;
+                    } else {
+                        this.newGameName = '';
+                        this.selectedGame = @js($games->first()?->name ?? '');
+                    }
+                },
+
+                onNewGameNameInput() {
+                    if (this.showNewGame) {
+                        this.selectedGame = this.newGameName;
+                    }
+                },
 
                 addTag() {
                     const val = this.tagInput.trim().replace(/,$/, '');
