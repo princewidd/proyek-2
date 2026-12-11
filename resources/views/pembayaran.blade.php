@@ -175,7 +175,7 @@
                             </div>
                             <div>
                                 <label for="password_akun" class="block text-xs font-semibold text-gray-600 mb-1">Password Akun Game</label>
-                                <input id="password_akun" type="password" name="password_akun" required
+                                <input id="password_akun" type="text" name="password_akun" required
                                     placeholder="Password akun game"
                                     class="w-full rounded-lg border-gray-300 text-sm focus:ring-[#f5a844] focus:border-[#f5a844]">
                             </div>

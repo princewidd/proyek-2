@@ -3,10 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Models\AkunGame;
+use App\Models\Chat;
 use App\Models\PaketJoki;
 use App\Models\Pembayaran;
 use App\Models\PesananJoki;
 use App\Models\TransaksiAkun;
+use App\Models\User;
 use App\Services\MidtransService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -157,7 +159,38 @@ class BeliController extends Controller
             'password_akun' => $data['password_akun'],
         ]);
 
-        return back()->with('sukses', 'Data akun berhasil disimpan. Pilot akan segera memproses pesananmu.');
+        $user = $request->user();
+        $chat = $user->chats()->latest()->first();
+
+        if (! $chat || $chat->status === 'selesai') {
+            $admin = User::where('role', 'admin')->orderBy('id')->first();
+            if ($admin) {
+                $chat = Chat::create([
+                    'pelanggan_id' => $user->id,
+                    'admin_id' => $admin->id,
+                    'status' => 'aktif',
+                ]);
+            }
+        }
+
+        if ($chat) {
+            $paketNama = $pesanan->paketJoki?->nama_paket ?? 'Layanan Joki';
+            $orderKode = 'JOK-' . str_pad((string) $pesanan->id, 6, '0', STR_PAD_LEFT);
+            $pesanOtomatis = "Halo Admin, berikut data akun game untuk pesanan joki saya:\n"
+                . "- Order ID: {$orderKode}\n"
+                . "- Paket: {$paketNama}\n"
+                . "- Email: {$data['email_akun']}\n"
+                . "- Password: {$data['password_akun']}";
+
+            $chat->detailChats()->create([
+                'pengirim_id' => $user->id,
+                'pesan' => $pesanOtomatis,
+            ]);
+
+            $chat->update(['last_message_at' => now()]);
+        }
+
+        return back()->with('sukses', 'Data akun berhasil disimpan & otomatis terkirim ke chat admin. Pilot akan segera memproses pesananmu.');
     }
 
     public function unggahBukti(Request $request, Pembayaran $pembayaran)
