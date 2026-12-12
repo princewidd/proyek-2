@@ -314,9 +314,9 @@
                         <form method="POST" action="{{ route('pembayaran.data-akun', $pembayaran) }}" class="mt-4 space-y-4">
                             @csrf
                             <div>
-                                <label for="email_akun" class="block text-xs font-semibold text-gray-600 mb-1">Email Akun Game</label>
-                                <input id="email_akun" type="email" name="email_akun" value="{{ old('email_akun') }}" required
-                                    placeholder="Email akun game"
+                                <label for="email_akun" class="block text-xs font-semibold text-gray-600 mb-1">Email / Username / ID Akun</label>
+                                <input id="email_akun" type="text" name="email_akun" value="{{ old('email_akun') }}" required
+                                    placeholder="Email / username / ID + server"
                                     class="w-full rounded-lg border-gray-300 text-sm focus:ring-[#f5a844] focus:border-[#f5a844]">
                             </div>
                             <div>

@@ -53,7 +53,7 @@ Route::middleware('auth')->group(function () {
 
     Route::post('/pembayaran/{pembayaran}/review', [ReviewController::class, 'store'])
         ->name('pembayaran.review.store');
-    
+
     Route::post('/pembayaran/{pembayaran}/batal', [BeliController::class, 'batalkan'])
         ->name('pembayaran.batal');
 
@@ -97,6 +97,15 @@ Route::middleware(['auth', 'verified', 'admin'])->group(function () {
 
     Route::post('/admin/joki', [PaketJokiController::class, 'store'])
         ->name('admin.joki.store');
+
+    Route::get('/admin/joki/{paketJoki}/edit', [PaketJokiController::class, 'edit'])
+        ->name('admin.joki.edit');
+
+    Route::put('/admin/joki/{paketJoki}', [PaketJokiController::class, 'update'])
+        ->name('admin.joki.update');
+
+    Route::delete('/admin/joki/{paketJoki}', [PaketJokiController::class, 'destroy'])
+        ->name('admin.joki.destroy');
 
     Route::patch('/admin/orders/{type}/{id}/status', [OrderStatusController::class, 'update'])
         ->name('admin.orders.status');

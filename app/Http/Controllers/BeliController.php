@@ -167,7 +167,7 @@ class BeliController extends Controller
         }
 
         $data = $request->validate([
-            'email_akun' => ['required', 'email', 'max:255'],
+            'email_akun' => ['required', 'string', 'max:255'],
             'password_akun' => ['required', 'string', 'max:255'],
         ]);
 
@@ -196,7 +196,7 @@ class BeliController extends Controller
             $pesanOtomatis = "Halo Admin, berikut data akun game untuk pesanan joki saya:\n"
                 ."- Order ID: {$orderKode}\n"
                 ."- Paket: {$paketNama}\n"
-                ."- Email: {$data['email_akun']}\n"
+                ."- Login: {$data['email_akun']}\n"
                 ."- Password: {$data['password_akun']}";
 
             $chat->detailChats()->create([

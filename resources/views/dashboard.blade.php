@@ -458,6 +458,31 @@
                                     Available
                                 </span>
 
+                                <a href="{{ route('admin.joki.edit', $listing) }}"
+                                    class="text-[#f5a844] hover:text-white p-2 rounded-lg hover:bg-white/10 transition"
+                                    title="Edit paket joki">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2"
+                                        viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 20h9" />
+                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                            d="M16.5 3.5a2.1 2.1 0 013 3L8 18l-4 1 1-4Z" />
+                                    </svg>
+                                </a>
+
+                                <button type="button" style="color: #f87171;"
+                                    @click="deleteModalListing = {
+                                        url: @js(route('admin.joki.destroy', $listing)),
+                                        title: @js($listing->nama_paket ?? 'Paket Joki #' . $listing->id)
+                                    }"
+                                    class="p-2 rounded-lg hover:bg-red-500/15 hover:text-red-400 transition"
+                                    title="Hapus paket joki">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2"
+                                        viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                            d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                    </svg>
+                                </button>
+
                             </div>
 
                         @empty
