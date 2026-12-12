@@ -53,6 +53,9 @@ Route::middleware('auth')->group(function () {
 
     Route::post('/pembayaran/{pembayaran}/review', [ReviewController::class, 'store'])
         ->name('pembayaran.review.store');
+    
+    Route::post('/pembayaran/{pembayaran}/batal', [BeliController::class, 'batalkan'])
+        ->name('pembayaran.batal');
 
     // CHAT PELANGGAN
     Route::middleware('customer')->group(function () {
@@ -97,6 +100,9 @@ Route::middleware(['auth', 'verified', 'admin'])->group(function () {
 
     Route::patch('/admin/orders/{type}/{id}/status', [OrderStatusController::class, 'update'])
         ->name('admin.orders.status');
+
+    Route::post('/admin/orders/akun/{transaksiAkun}/kirim-akun', [OrderStatusController::class, 'kirimAkun'])
+        ->name('admin.orders.kirim-akun');
 
     Route::patch('/admin/pembayaran/{pembayaran}/verifikasi', [PaymentVerificationController::class, 'verifikasi'])
         ->name('admin.pembayaran.verifikasi');

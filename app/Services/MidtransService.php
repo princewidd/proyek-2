@@ -110,8 +110,20 @@ class MidtransService
             $pembayaran->pesananJoki?->update(['status' => 'proses']);
         } elseif (in_array($transactionStatus, ['cancel', 'deny'], true)) {
             $pembayaran->status = 'gagal';
+            if ($pembayaran->transaksiAkun && $pembayaran->transaksiAkun->status !== 'batal') {
+                $pembayaran->transaksiAkun->update(['status' => 'batal']);
+            }
+            if ($pembayaran->pesananJoki && $pembayaran->pesananJoki->status !== 'batal') {
+                $pembayaran->pesananJoki->update(['status' => 'batal']);
+            }
         } elseif ($transactionStatus === 'expire') {
             $pembayaran->status = 'kadaluarsa';
+            if ($pembayaran->transaksiAkun && $pembayaran->transaksiAkun->status !== 'batal') {
+                $pembayaran->transaksiAkun->update(['status' => 'batal']);
+            }
+            if ($pembayaran->pesananJoki && $pembayaran->pesananJoki->status !== 'batal') {
+                $pembayaran->pesananJoki->update(['status' => 'batal']);
+            }
         }
 
         $pembayaran->save();

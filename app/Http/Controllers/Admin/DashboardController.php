@@ -82,6 +82,11 @@ class DashboardController extends Controller
                 'pembayaran_status' => $pembayaran?->status,
                 'pembayaran_status_label' => $pembayaran?->status_label,
                 'bukti_url' => $pembayaran?->bukti_url,
+                'email_akun' => $t->email_akun,
+                'username_akun' => $t->username_akun,
+                'password_akun' => $t->password_akun,
+                'catatan_akun' => $t->catatan_akun,
+                'akun_dikirim_at' => $t->akun_dikirim_at?->format('d M Y, H:i'),
             ];
         });
 

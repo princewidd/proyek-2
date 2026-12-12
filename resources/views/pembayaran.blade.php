@@ -84,6 +84,55 @@
                     </div>
                 @endif
 
+                @if ($bolehBatalkan)
+                    <div x-data="{ confirmBatal: false }" class="mt-4 pt-4 border-t border-white/15">
+                        <button type="button" @click="confirmBatal = true"
+                                class="w-full inline-flex items-center justify-center px-4 py-2.5 rounded-xl border border-rose-400/50 bg-rose-500/10 text-rose-300 text-xs sm:text-sm font-semibold hover:bg-rose-500/20 transition">
+                            Batalkan Pesanan
+                        </button>
+
+                        <!-- MODAL KONFIRMASI BATAL (GAYA ZEROSHOP) -->
+                        <div x-show="confirmBatal" x-cloak class="fixed inset-0 z-50 grid place-items-center p-4" role="dialog" aria-modal="true">
+                            <div class="absolute inset-0 bg-black/50" @click="confirmBatal = false"></div>
+
+                            <div x-show="confirmBatal" x-transition.scale.origin.center.duration.200ms
+                                 class="relative w-full max-w-md bg-[#1e2a44] text-white border border-white rounded-lg overflow-hidden">
+
+                                <!-- HEADER -->
+                                <header class="flex items-center gap-3 px-5 py-3.5 border-b-[3px] border-white">
+                                    <img src="{{ asset('img/beranda/zeroshop-white-49a3bd4-1.png') }}" alt="ZeroShop" class="w-9 h-9 rounded-lg object-cover shrink-0">
+                                    <h3 class="text-lg font-medium">ZeroShop</h3>
+                                    <button type="button" @click="confirmBatal = false" aria-label="Tutup" class="ml-auto w-9 h-9 text-2xl leading-none rounded-md hover:bg-white/10 transition">&times;</button>
+                                </header>
+
+                                <!-- BODY -->
+                                <div class="px-5 py-5 space-y-4">
+                                    <div>
+                                        <p class="text-base sm:text-lg font-semibold">Batalkan pesanan ini?</p>
+                                        <p class="mt-1.5 text-xs sm:text-sm text-white/75 leading-relaxed">
+                                            Kode pembayaran <span class="font-semibold text-[#f5a844]">{{ $pembayaran->kode_pembayaran }}</span> akan dibatalkan dan pesanan tidak dilanjutkan.
+                                        </p>
+                                    </div>
+
+                                    <div class="flex items-center gap-3 pt-2">
+                                        <button type="button" @click="confirmBatal = false"
+                                                class="flex-1 h-11 rounded-full border border-white text-white text-sm font-semibold hover:bg-white/10 transition">
+                                            Kembali
+                                        </button>
+                                        <form method="POST" action="{{ route('pembayaran.batal', $pembayaran) }}" class="flex-1">
+                                            @csrf
+                                            <button type="submit"
+                                                    class="w-full h-11 rounded-full bg-white text-[#1e2a44] text-sm font-bold hover:bg-gray-200 transition">
+                                                Ya, Batalkan
+                                            </button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                @endif
+
                 @if ($pembayaran->transaksiAkun)
                     <a href="{{ route('game.akun.show', ['slug' => \Illuminate\Support\Str::slug($pembayaran->transaksiAkun->akunGame->game), 'akun' => $pembayaran->transaksiAkun->akunGame->id]) }}"
                        class="inline-block mt-5 text-sm text-[#f5a844] hover:underline">&larr; Kembali ke detail akun</a>
@@ -109,6 +158,14 @@
                         </p>
                     </div>
 
+                    @if (filled($pembayaran->alasan_tolak))
+                        <div class="mt-4 rounded-lg bg-rose-50 border border-rose-200 p-4 text-sm text-rose-800">
+                            <p class="font-semibold text-rose-700">Bukti Pembayaran Ditolak</p>
+                            <p class="mt-1 text-xs sm:text-sm text-rose-700/90 whitespace-pre-line">{{ $pembayaran->alasan_tolak }}</p>
+                            <p class="mt-2 text-xs text-rose-600">Silakan unggah ulang bukti transfer yang valid di bawah ini.</p>
+                        </div>
+                    @endif
+                    
                     @if ($pembayaran->bukti)
                         <div class="mt-4">
                             <p class="text-xs font-semibold text-gray-600 mb-1">Bukti terunggah</p>
@@ -145,7 +202,96 @@
                     @endif
                 </section>
             @endif
+            @if ($pembayaran->transaksiAkun)
+                @php
+                    $trxAkun = $pembayaran->transaksiAkun;
+                    $sudahLunasAkun = $pembayaran->status === 'paid'
+                        || in_array($trxAkun->status, ['proses', 'selesai'], true);
+                @endphp
 
+                <section class="rounded-xl bg-white border border-gray-200 p-6 sm:p-8" x-data="{ showPass: false, copiedField: null }">
+                    <div class="flex items-center justify-between gap-2">
+                        <h2 class="text-lg sm:text-xl font-semibold text-[#1e2a44]">Detail Akun Game</h2>
+                        @if ($trxAkun->akun_dikirim_at)
+                            <span class="inline-flex px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                Akun Terkirim
+                            </span>
+                        @endif
+                    </div>
+
+                    @if ($trxAkun->akun_dikirim_at && filled($trxAkun->email_akun))
+                        <p class="mt-1 text-xs sm:text-sm text-gray-500">
+                            Dikirim pada {{ $trxAkun->akun_dikirim_at->format('d M Y, H:i') }}. Segera login dan ubah password serta email pemulihan demi keamanan akunmu.
+                        </p>
+
+                        <div class="mt-4 space-y-3 rounded-xl bg-[#1e2a44] text-white p-4 sm:p-5 text-sm">
+                            <!-- Email / Login -->
+                            <div class="flex items-center justify-between gap-3 border-b border-white/15 pb-3">
+                                <div class="min-w-0">
+                                    <span class="block text-xs text-white/60">Email / ID Login</span>
+                                    <span class="font-semibold text-white break-all">{{ $trxAkun->email_akun }}</span>
+                                </div>
+                                <button type="button"
+                                        @click="navigator.clipboard.writeText(@js($trxAkun->email_akun)); copiedField = 'email'; setTimeout(() => copiedField = null, 2000)"
+                                        class="shrink-0 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold text-[#f5a844] transition">
+                                    <span x-text="copiedField === 'email' ? 'Tersalin!' : 'Salin'"></span>
+                                </button>
+                            </div>
+
+                            <!-- Username / UID (jika ada) -->
+                            @if (filled($trxAkun->username_akun))
+                                <div class="flex items-center justify-between gap-3 border-b border-white/15 pb-3">
+                                    <div class="min-w-0">
+                                        <span class="block text-xs text-white/60">Username / UID</span>
+                                        <span class="font-semibold text-white break-all">{{ $trxAkun->username_akun }}</span>
+                                    </div>
+                                    <button type="button"
+                                            @click="navigator.clipboard.writeText(@js($trxAkun->username_akun)); copiedField = 'username'; setTimeout(() => copiedField = null, 2000)"
+                                            class="shrink-0 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold text-[#f5a844] transition">
+                                        <span x-text="copiedField === 'username' ? 'Tersalin!' : 'Salin'"></span>
+                                    </button>
+                                </div>
+                            @endif
+
+                            <!-- Password -->
+                            <div class="flex items-center justify-between gap-3 {{ filled($trxAkun->catatan_akun) ? 'border-b border-white/15 pb-3' : '' }}">
+                                <div class="min-w-0">
+                                    <span class="block text-xs text-white/60">Password</span>
+                                    <span class="font-mono font-semibold text-white break-all"
+                                          x-text="showPass ? @js($trxAkun->password_akun) : '••••••••••••'"></span>
+                                </div>
+                                <div class="flex items-center gap-1.5 shrink-0">
+                                    <button type="button" @click="showPass = !showPass"
+                                            class="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs text-white/80 transition">
+                                        <span x-text="showPass ? 'Sembunyikan' : 'Lihat'"></span>
+                                    </button>
+                                    <button type="button"
+                                            @click="navigator.clipboard.writeText(@js($trxAkun->password_akun)); copiedField = 'password'; setTimeout(() => copiedField = null, 2000)"
+                                            class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold text-[#f5a844] transition">
+                                        <span x-text="copiedField === 'password' ? 'Tersalin!' : 'Salin'"></span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Catatan Admin -->
+                            @if (filled($trxAkun->catatan_akun))
+                                <div>
+                                    <span class="block text-xs text-white/60 mb-1">Catatan dari Admin</span>
+                                    <p class="text-xs sm:text-sm text-white/90 whitespace-pre-line">{{ $trxAkun->catatan_akun }}</p>
+                                </div>
+                            @endif
+                        </div>
+                    @elseif ($sudahLunasAkun)
+                        <p class="mt-2 text-sm text-amber-600">
+                            Pembayaran sudah dikonfirmasi. Admin sedang menyiapkan detail login akunmu — halaman ini akan menampilkan email &amp; password segera setelah dikirim.
+                        </p>
+                    @else
+                        <p class="mt-2 text-sm text-gray-500">
+                            Email &amp; password akun game akan muncul di sini setelah pembayaranmu dikonfirmasi oleh admin.
+                        </p>
+                    @endif
+                </section>
+            @endif
             @if ($pembayaran->pesananJoki)
                 <section class="rounded-xl bg-white border border-gray-200 p-6 sm:p-8">
                     <h2 class="text-lg sm:text-xl font-semibold text-[#1e2a44]">Data Akun Game</h2>

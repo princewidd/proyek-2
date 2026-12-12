@@ -47,7 +47,6 @@ class GameController extends Controller
         $game = Game::where('slug', $slug)->firstOrFail();
 
         $akunGame = AkunGame::where('game', $game->name)
-            ->where('status', 'tersedia')
             ->findOrFail((int) $akun);
 
         return view('akun', [

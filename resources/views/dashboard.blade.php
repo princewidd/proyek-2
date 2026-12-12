@@ -766,25 +766,90 @@
                                     </div>
                                 </template>
                                 <div x-show="selectedOrder.pembayaran_status === 'menunggu_verifikasi' && selectedOrder.pembayaran_id"
-                                     class="flex gap-2 pt-2">
-                                    <form :action="'/admin/pembayaran/' + selectedOrder.pembayaran_id + '/verifikasi'" method="POST" class="flex-1">
-                                        @csrf
-                                        @method('PATCH')
-                                        <button type="submit"
-                                                class="w-full px-4 py-2 rounded-xl bg-emerald-500 text-white text-xs font-bold hover:bg-emerald-600 transition">
-                                            Verifikasi
-                                        </button>
-                                    </form>
-                                    <form :action="'/admin/pembayaran/' + selectedOrder.pembayaran_id + '/tolak'" method="POST" class="flex-1"
-                                          onsubmit="return confirm('Tolak bukti pembayaran ini?');">
-                                        @csrf
-                                        @method('PATCH')
-                                        <button type="submit"
-                                                class="w-full px-4 py-2 rounded-xl bg-rose-500 text-white text-xs font-bold hover:bg-rose-600 transition">
+                                     x-data="{ showTolakForm: false }"
+                                     class="space-y-3 pt-2">
+                                    <div x-show="!showTolakForm" class="flex gap-2">
+                                        <form :action="'/admin/pembayaran/' + selectedOrder.pembayaran_id + '/verifikasi'" method="POST" class="flex-1">
+                                            @csrf
+                                            @method('PATCH')
+                                            <button type="submit"
+                                                    class="w-full px-4 py-2 rounded-xl bg-emerald-500 text-white text-xs font-bold hover:bg-emerald-600 transition">
+                                                Verifikasi
+                                            </button>
+                                        </form>
+                                        <button type="button" @click="showTolakForm = true"
+                                                class="flex-1 px-4 py-2 rounded-xl bg-rose-500 text-white text-xs font-bold hover:bg-rose-600 transition">
                                             Tolak
                                         </button>
+                                    </div>
+
+                                    <form x-show="showTolakForm" x-cloak
+                                          :action="'/admin/pembayaran/' + selectedOrder.pembayaran_id + '/tolak'"
+                                          method="POST"
+                                          class="space-y-2.5 rounded-xl bg-white/5 border border-rose-400/40 p-3">
+                                        @csrf
+                                        @method('PATCH')
+                                        <label class="block text-xs font-semibold text-rose-300">
+                                            Alasan Penolakan Bukti
+                                        </label>
+                                        <textarea name="alasan_tolak" rows="2" required maxlength="500"
+                                                  placeholder="Contoh: Foto bukti buram / nominal transfer tidak sesuai..."
+                                                  class="w-full rounded-lg bg-[#1e2a44] border border-white/25 text-white placeholder-white/40 text-xs p-2.5 focus:ring-[#f5a844] focus:border-[#f5a844]"></textarea>
+                                        <div class="flex gap-2">
+                                            <button type="button" @click="showTolakForm = false"
+                                                    class="flex-1 px-3 py-2 rounded-lg border border-white/25 text-white/80 text-xs font-semibold hover:bg-white/10 transition">
+                                                Batal
+                                            </button>
+                                            <button type="submit"
+                                                    class="flex-1 px-3 py-2 rounded-lg bg-rose-500 text-white text-xs font-bold hover:bg-rose-600 transition">
+                                                Kirim Penolakan
+                                            </button>
+                                        </div>
                                     </form>
                                 </div>
+                                <!-- SERAH TERIMA DATA AKUN (KHUSUS TRANSAKSI AKUN) -->
+                                <template x-if="selectedOrder.type_raw === 'akun'">
+                                    <div class="pt-3 border-t border-white/15 space-y-2.5">
+                                        <div class="flex items-center justify-between">
+                                            <span class="text-xs font-bold text-[#f5a844]">Serah-Terima Data Akun</span>
+                                            <span x-show="selectedOrder.akun_dikirim_at"
+                                                  class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/40"
+                                                  x-text="'Terkirim: ' + selectedOrder.akun_dikirim_at"></span>
+                                        </div>
+
+                                        <form :action="'/admin/orders/akun/' + selectedOrder.id_raw + '/kirim-akun'" method="POST" class="space-y-2.5">
+                                            @csrf
+                                            <div>
+                                                <label class="block text-[11px] text-white/60 mb-1">Email / ID Login *</label>
+                                                <input type="text" name="email_akun" :value="selectedOrder.email_akun || ''" required
+                                                       placeholder="contoh@email.com"
+                                                       class="w-full rounded-lg bg-white/10 border border-white/20 px-3 py-1.5 text-xs text-white placeholder-white/40 focus:border-[#f5a844] focus:ring-0">
+                                            </div>
+                                            <div>
+                                                <label class="block text-[11px] text-white/60 mb-1">Username / UID (opsional)</label>
+                                                <input type="text" name="username_akun" :value="selectedOrder.username_akun || ''"
+                                                       placeholder="Nickname / UID in-game"
+                                                       class="w-full rounded-lg bg-white/10 border border-white/20 px-3 py-1.5 text-xs text-white placeholder-white/40 focus:border-[#f5a844] focus:ring-0">
+                                            </div>
+                                            <div>
+                                                <label class="block text-[11px] text-white/60 mb-1">Password Akun *</label>
+                                                <input type="text" name="password_akun" :value="selectedOrder.password_akun || ''" required
+                                                       placeholder="Password login akun"
+                                                       class="w-full rounded-lg bg-white/10 border border-white/20 px-3 py-1.5 text-xs text-white placeholder-white/40 focus:border-[#f5a844] focus:ring-0">
+                                            </div>
+                                            <div>
+                                                <label class="block text-[11px] text-white/60 mb-1">Catatan Tambahan (opsional)</label>
+                                                <textarea name="catatan_akun" rows="2" x-text="selectedOrder.catatan_akun || ''"
+                                                          placeholder="Misal: Kode 2FA, link email pemulihan, instruksi ganti sandi..."
+                                                          class="w-full rounded-lg bg-white/10 border border-white/20 px-3 py-1.5 text-xs text-white placeholder-white/40 focus:border-[#f5a844] focus:ring-0"></textarea>
+                                            </div>
+                                            <button type="submit"
+                                                    class="w-full px-4 py-2 rounded-xl bg-emerald-500 text-white text-xs font-bold hover:bg-emerald-600 transition"
+                                                    x-text="selectedOrder.akun_dikirim_at ? 'Perbarui & Kirim Ulang Data Akun' : 'Kirim Data Akun ke Pembeli'">
+                                            </button>
+                                        </form>
+                                    </div>
+                                </template>
                                 <div class="flex justify-between pt-2 border-t border-white/15">
                                     <span class="text-white/70 font-semibold">Total Harga</span>
                                     <span class="text-sm font-bold text-[#f5a844]" x-text="formatRupiah(selectedOrder.price)"></span>

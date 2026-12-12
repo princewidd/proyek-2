@@ -172,9 +172,17 @@
                 <div class="space-y-4">
 
                     <!-- KARTU HARGA & TOMBOL BELI -->
+                    <!-- KARTU HARGA & TOMBOL BELI -->
                     <aside class="rounded-lg bg-[#1e2a44] p-6 sm:p-8 flex flex-col justify-between">
                         <div>
-                            <h1 class="text-white text-xl sm:text-2xl font-semibold leading-snug">{{ $akunGame->judul }}</h1>
+                            <div class="flex items-start justify-between gap-3">
+                                <h1 class="text-white text-xl sm:text-2xl font-semibold leading-snug">{{ $akunGame->judul }}</h1>
+                                @if ($akunGame->status !== 'tersedia')
+                                    <span class="shrink-0 inline-flex px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-500/20 text-rose-300 border border-rose-400/40">
+                                        Terjual
+                                    </span>
+                                @endif
+                            </div>
                             <p class="text-white text-2xl sm:text-3xl font-bold tracking-tight mt-5">Rp {{ number_format($akunGame->harga, 0, ',', '.') }}</p>
                         </div>
 
@@ -189,11 +197,17 @@
                                     <circle cx="20" cy="13" r="1.8" fill="#fff"/>
                                 </svg>
                             </a>
-                            @guest
-                                <a href="{{ route('login') }}" class="flex-1 h-11 grid place-items-center rounded-md bg-white text-[#1e2a44] text-base sm:text-lg font-semibold hover:bg-gray-200 transition">Beli Sekarang</a>
+                            @if ($akunGame->status !== 'tersedia')
+                                <button type="button" disabled class="flex-1 h-11 grid place-items-center rounded-md bg-white/20 text-white/60 text-base sm:text-lg font-semibold cursor-not-allowed">
+                                    Akun Sudah Terjual
+                                </button>
                             @else
-                                <button type="button" @click="pay = true" class="flex-1 h-11 grid place-items-center rounded-md bg-white text-[#1e2a44] text-base sm:text-lg font-semibold hover:bg-gray-200 transition">Beli Sekarang</button>
-                            @endguest
+                                @guest
+                                    <a href="{{ route('login') }}" class="flex-1 h-11 grid place-items-center rounded-md bg-white text-[#1e2a44] text-base sm:text-lg font-semibold hover:bg-gray-200 transition">Beli Sekarang</a>
+                                @else
+                                    <button type="button" @click="pay = true" class="flex-1 h-11 grid place-items-center rounded-md bg-white text-[#1e2a44] text-base sm:text-lg font-semibold hover:bg-gray-200 transition">Beli Sekarang</button>
+                                @endguest
+                            @endif
                         </div>
                     </aside>
                 </div>
@@ -209,6 +223,7 @@
         </div>
     </footer>
 
+    @if ($akunGame->status === 'tersedia')
     <!-- MODAL PEMBAYARAN -->
     <div x-show="pay" x-cloak class="fixed inset-0 z-50 grid place-items-center p-4" role="dialog" aria-modal="true">
         <div class="absolute inset-0 bg-black/50" @click="pay = false"></div>
@@ -287,6 +302,7 @@
             </div>
         </form>
     </div>
+    @endif
 
 </body>
 </html>

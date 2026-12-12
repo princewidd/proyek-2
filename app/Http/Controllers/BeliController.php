@@ -148,6 +148,7 @@ class BeliController extends Controller
             'snapToken' => $pembayaran->snap_token,
             'bolehIsiDataAkun' => $this->bolehIsiDataAkun($request, $pembayaran),
             'bolehUnggahBukti' => $this->bolehUnggahBukti($request, $pembayaran),
+            'bolehBatalkan' => $this->bolehBatalkan($request, $pembayaran),
             'bolehReview' => $pembayaran->bolehDireviewOleh($request->user()),
             'review' => $pembayaran->order()?->review,
         ]);
@@ -229,6 +230,7 @@ class BeliController extends Controller
             ->update([
                 'bukti' => $path,
                 'status' => 'menunggu_verifikasi',
+                'alasan_tolak' => null,
             ]);
 
         if ($diperbarui !== 1) {
@@ -241,6 +243,71 @@ class BeliController extends Controller
         }
 
         return back()->with('sukses', 'Bukti pembayaran berhasil diunggah. Menunggu verifikasi admin.');
+    }
+
+    public function batalkan(Request $request, Pembayaran $pembayaran)
+    {
+        abort_unless($this->bolehBatalkan($request, $pembayaran), 403);
+
+        DB::transaction(function () use ($pembayaran) {
+            $bayar = Pembayaran::whereKey($pembayaran->id)->lockForUpdate()->firstOrFail();
+
+            abort_unless($bayar->status === 'pending', 403);
+
+            $bayar->update(['status' => 'batal']);
+
+            if ($bayar->transaksiAkun) {
+                $trx = TransaksiAkun::whereKey($bayar->transaksi_akun_id)->lockForUpdate()->first();
+                if ($trx && $trx->status !== 'batal') {
+                    $trx->update(['status' => 'batal']);
+                    $this->kembalikanStokAkun($trx);
+                }
+            }
+
+            if ($bayar->pesananJoki) {
+                $joki = PesananJoki::whereKey($bayar->pesanan_joki_id)->lockForUpdate()->first();
+                if ($joki && $joki->status !== 'batal') {
+                    $joki->update(['status' => 'batal']);
+                }
+            }
+        });
+
+        return back()->with('sukses', 'Pesanan berhasil dibatalkan dan stok akun telah dikembalikan.');
+    }
+
+    private function bolehBatalkan(Request $request, Pembayaran $pembayaran): bool
+    {
+        $pemilikId = $pembayaran->pesananJoki?->user_id ?? $pembayaran->transaksiAkun?->user_id;
+
+        if ($pemilikId === null || $pemilikId !== $request->user()->id) {
+            return false;
+        }
+
+        if ($pembayaran->status !== 'pending') {
+            return false;
+        }
+
+        $orderStatus = $pembayaran->transaksiAkun?->status ?? $pembayaran->pesananJoki?->status;
+
+        return $orderStatus === 'pending';
+    }
+
+    private function kembalikanStokAkun(TransaksiAkun $transaksi): void
+    {
+        $akun = AkunGame::whereKey($transaksi->akun_game_id)->lockForUpdate()->first();
+
+        if (! $akun) {
+            return;
+        }
+
+        if ($akun->multiple_quantity) {
+            $akun->update([
+                'quantity' => (int) $akun->quantity + 1,
+                'status' => 'tersedia',
+            ]);
+        } else {
+            $akun->update(['status' => 'tersedia']);
+        }
     }
 
     private function bolehIsiDataAkun(Request $request, Pembayaran $pembayaran): bool

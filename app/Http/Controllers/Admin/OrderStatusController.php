@@ -8,6 +8,9 @@ use App\Models\PesananJoki;
 use App\Models\TransaksiAkun;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use App\Models\Chat;
+use Illuminate\Http\RedirectResponse;
 
 class OrderStatusController extends Controller
 {
@@ -19,25 +22,43 @@ class OrderStatusController extends Controller
             'status' => 'required|in:pending,proses,menunggu_verifikasi,selesai,batal',
         ]);
 
-        $order = $type === 'akun'
-            ? TransaksiAkun::findOrFail($id)
-            : PesananJoki::findOrFail($id);
+        $order = DB::transaction(function () use ($type, $id, $validated) {
+            $order = $type === 'akun'
+                ? TransaksiAkun::whereKey($id)->lockForUpdate()->firstOrFail()
+                : PesananJoki::whereKey($id)->lockForUpdate()->firstOrFail();
 
-        $statusLama = $order->status;
+            $statusLama = $order->status;
+            $statusBaru = $validated['status'];
 
-        $order->update(['status' => $validated['status']]);
+            $order->update(['status' => $statusBaru]);
 
-        if ($type === 'joki' && in_array($validated['status'], ['proses', 'selesai'], true)) {
-            $order->pembayarans()
-                ->where('status', 'pending')
-                ->where('metode', '!=', 'bank')
-                ->update(['status' => 'paid']);
-        }
+            if (in_array($statusBaru, ['proses', 'selesai'], true)) {
+                $order->pembayarans()
+                    ->where('status', 'pending')
+                    ->where('metode', '!=', 'bank')
+                    ->update(['status' => 'paid']);
+            }
 
-        if ($validated['status'] === 'batal' && $statusLama !== 'batal' && $type === 'akun') {
-            $order->pembayarans()->where('status', 'pending')->update(['status' => 'batal']);
-            $this->kembalikanStok($order);
-        }
+            if ($statusBaru === 'batal' && $statusLama !== 'batal' && $type === 'akun') {
+                $pembayaranAktif = $order->pembayarans()
+                    ->whereIn('status', ['pending', 'menunggu_verifikasi'])
+                    ->exists();
+
+                $pembayaranSudahGagal = $order->pembayarans()
+                    ->whereIn('status', ['batal', 'gagal', 'kadaluarsa'])
+                    ->exists();
+
+                $order->pembayarans()
+                    ->whereIn('status', ['pending', 'menunggu_verifikasi'])
+                    ->update(['status' => 'batal']);
+
+                if ($pembayaranAktif || ! $pembayaranSudahGagal) {
+                    $this->kembalikanStok($order);
+                }
+            }
+
+            return $order->fresh();
+        });
 
         $statusRaw = strtolower($order->status);
 
@@ -76,5 +97,80 @@ class OrderStatusController extends Controller
         } else {
             $akun->update(['status' => 'tersedia']);
         }
+    }
+
+    public function kirimAkun(Request $request, TransaksiAkun $transaksiAkun): RedirectResponse
+    {
+        $data = $request->validate([
+            'email_akun' => ['required', 'string', 'max:255'],
+            'username_akun' => ['nullable', 'string', 'max:255'],
+            'password_akun' => ['required', 'string', 'max:255'],
+            'catatan_akun' => ['nullable', 'string', 'max:1000'],
+        ]);
+
+        $sudahPernahDikirim = $transaksiAkun->akun_dikirim_at !== null;
+
+        DB::transaction(function () use ($transaksiAkun, $data) {
+            $transaksiAkun->update([
+                'email_akun' => $data['email_akun'],
+                'username_akun' => $data['username_akun'] ?? null,
+                'password_akun' => $data['password_akun'],
+                'catatan_akun' => $data['catatan_akun'] ?? null,
+                'akun_dikirim_at' => now(),
+                'status' => in_array($transaksiAkun->status, ['pending', 'proses'], true) ? 'selesai' : $transaksiAkun->status,
+            ]);
+
+            $transaksiAkun->pembayarans()
+                ->where('status', 'pending')
+                ->where('metode', '!=', 'bank')
+                ->update(['status' => 'paid']);
+        });
+
+        // Kirim otomatis ke chat pembeli sebagai notifikasi serah-terima
+        $pembeli = $transaksiAkun->user;
+        if ($pembeli) {
+            $chat = $pembeli->chats()->latest()->first();
+
+            if (! $chat || $chat->status === 'selesai') {
+                $chat = Chat::create([
+                    'pelanggan_id' => $pembeli->id,
+                    'admin_id' => $request->user()->id,
+                    'status' => 'aktif',
+                ]);
+            }
+
+            $orderKode = 'AKN-'.str_pad((string) $transaksiAkun->id, 6, '0', STR_PAD_LEFT);
+            $judulAkun = $transaksiAkun->akunGame?->judul ?? 'Akun Game';
+            $labelInfo = $sudahPernahDikirim ? '[PEMBARUAN DATA AKUN]' : '[DATA AKUN DIKIRIM]';
+
+            $baris = [
+                "{$labelInfo} Halo {$pembeli->name}, berikut detail login akun game pesananmu:",
+                "- Order ID: {$orderKode}",
+                "- Produk: {$judulAkun}",
+                "- Email / Login: {$data['email_akun']}",
+            ];
+
+            if (filled($data['username_akun'] ?? null)) {
+                $baris[] = "- Username / UID: {$data['username_akun']}";
+            }
+
+            $baris[] = "- Password: {$data['password_akun']}";
+
+            if (filled($data['catatan_akun'] ?? null)) {
+                $baris[] = "- Catatan Admin: {$data['catatan_akun']}";
+            }
+
+            $baris[] = 'Segera login dan ubah password/email pemulihan demi keamanan akunmu.';
+
+            $chat->detailChats()->create([
+                'pengirim_id' => $request->user()->id,
+                'pesan' => implode("\n", $baris),
+            ]);
+
+            $chat->update(['last_message_at' => now()]);
+        }
+
+        return to_route('dashboard', ['tab' => 'dashboard'])
+            ->with('success', 'Data akun berhasil disimpan & dikirim ke pembeli.');
     }
 }

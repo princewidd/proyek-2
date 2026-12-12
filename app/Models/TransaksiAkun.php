@@ -9,7 +9,25 @@ class TransaksiAkun extends Model
 {
     protected $table = 'transaksi_akun';
 
-    protected $fillable = ['user_id', 'akun_game_id', 'harga_final', 'status'];
+    protected $fillable = [
+        'user_id',
+        'akun_game_id',
+        'harga_final',
+        'status',
+        'email_akun',
+        'username_akun',
+        'password_akun',
+        'catatan_akun',
+        'akun_dikirim_at',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'password_akun' => 'encrypted',
+            'akun_dikirim_at' => 'datetime',
+        ];
+    }
 
     public function user()
     {

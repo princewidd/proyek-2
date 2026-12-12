@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Pembayaran;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
 class PaymentVerificationController extends Controller
@@ -16,7 +17,10 @@ class PaymentVerificationController extends Controller
 
         $diperbarui = Pembayaran::whereKey($pembayaran->id)
             ->where('status', 'menunggu_verifikasi')
-            ->update(['status' => 'paid']);
+            ->update([
+                'status' => 'paid',
+                'alasan_tolak' => null,
+            ]);
 
         abort_unless($diperbarui === 1, 422);
 
@@ -31,14 +35,30 @@ class PaymentVerificationController extends Controller
         return to_route('dashboard', ['tab' => 'dashboard'])->with('success', 'Pembayaran berhasil diverifikasi.');
     }
 
-    public function tolak(Pembayaran $pembayaran): RedirectResponse
+    public function tolak(Request $request, Pembayaran $pembayaran): RedirectResponse
     {
+        $data = $request->validate([
+            'alasan_tolak' => ['required', 'string', 'max:500'],
+        ], [
+            'alasan_tolak.required' => 'Alasan penolakan wajib diisi.',
+        ]);
+
+        $buktiLama = $pembayaran->bukti;
+
         $diperbarui = Pembayaran::whereKey($pembayaran->id)
             ->where('status', 'menunggu_verifikasi')
-            ->update(['status' => 'pending']);
+            ->update([
+                'status' => 'pending',
+                'alasan_tolak' => trim($data['alasan_tolak']),
+            ]);
 
         abort_unless($diperbarui === 1, 422);
 
-        return to_route('dashboard', ['tab' => 'dashboard'])->with('success', 'Bukti pembayaran ditolak. Pembeli dapat mengunggah ulang.');
+        if ($buktiLama && Storage::disk('public')->exists($buktiLama)) {
+            Storage::disk('public')->delete($buktiLama);
+            $pembayaran->update(['bukti' => null]);
+        }
+
+        return to_route('dashboard', ['tab' => 'dashboard'])->with('success', 'Bukti pembayaran ditolak beserta alasannya. Pembeli dapat mengunggah ulang.');
     }
 }
