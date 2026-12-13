@@ -4,13 +4,13 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\AkunGame;
+use App\Models\Chat;
 use App\Models\PesananJoki;
 use App\Models\TransaksiAkun;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use App\Models\Chat;
-use Illuminate\Http\RedirectResponse;
 
 class OrderStatusController extends Controller
 {
@@ -101,6 +101,8 @@ class OrderStatusController extends Controller
 
     public function kirimAkun(Request $request, TransaksiAkun $transaksiAkun): RedirectResponse
     {
+        abort_unless($transaksiAkun->pembayarans()->where('status', 'paid')->exists(), 422);
+
         $data = $request->validate([
             'email_akun' => ['required', 'string', 'max:255'],
             'username_akun' => ['nullable', 'string', 'max:255'],

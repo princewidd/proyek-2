@@ -842,37 +842,44 @@
                                                   x-text="'Terkirim: ' + selectedOrder.akun_dikirim_at"></span>
                                         </div>
 
-                                        <form :action="'/admin/orders/akun/' + selectedOrder.id_raw + '/kirim-akun'" method="POST" class="space-y-2.5">
-                                            @csrf
-                                            <div>
-                                                <label class="block text-[11px] text-white/60 mb-1">Email / ID Login *</label>
-                                                <input type="text" name="email_akun" :value="selectedOrder.email_akun || ''" required
-                                                       placeholder="contoh@email.com"
-                                                       class="w-full rounded-lg bg-white/10 border border-white/20 px-3 py-1.5 text-xs text-white placeholder-white/40 focus:border-[#f5a844] focus:ring-0">
-                                            </div>
-                                            <div>
-                                                <label class="block text-[11px] text-white/60 mb-1">Username / UID (opsional)</label>
-                                                <input type="text" name="username_akun" :value="selectedOrder.username_akun || ''"
-                                                       placeholder="Nickname / UID in-game"
-                                                       class="w-full rounded-lg bg-white/10 border border-white/20 px-3 py-1.5 text-xs text-white placeholder-white/40 focus:border-[#f5a844] focus:ring-0">
-                                            </div>
-                                            <div>
-                                                <label class="block text-[11px] text-white/60 mb-1">Password Akun *</label>
-                                                <input type="text" name="password_akun" :value="selectedOrder.password_akun || ''" required
-                                                       placeholder="Password login akun"
-                                                       class="w-full rounded-lg bg-white/10 border border-white/20 px-3 py-1.5 text-xs text-white placeholder-white/40 focus:border-[#f5a844] focus:ring-0">
-                                            </div>
-                                            <div>
-                                                <label class="block text-[11px] text-white/60 mb-1">Catatan Tambahan (opsional)</label>
-                                                <textarea name="catatan_akun" rows="2" x-text="selectedOrder.catatan_akun || ''"
-                                                          placeholder="Misal: Kode 2FA, link email pemulihan, instruksi ganti sandi..."
-                                                          class="w-full rounded-lg bg-white/10 border border-white/20 px-3 py-1.5 text-xs text-white placeholder-white/40 focus:border-[#f5a844] focus:ring-0"></textarea>
-                                            </div>
-                                            <button type="submit"
-                                                    class="w-full px-4 py-2 rounded-xl bg-emerald-500 text-white text-xs font-bold hover:bg-emerald-600 transition"
-                                                    x-text="selectedOrder.akun_dikirim_at ? 'Perbarui & Kirim Ulang Data Akun' : 'Kirim Data Akun ke Pembeli'">
-                                            </button>
-                                        </form>
+                                        <template x-if="selectedOrder.pembayaran_status === 'paid'">
+                                            <form :action="'/admin/orders/akun/' + selectedOrder.id_raw + '/kirim-akun'" method="POST" class="space-y-2.5">
+                                                @csrf
+                                                <div>
+                                                    <label class="block text-[11px] text-white/60 mb-1">Email / ID Login *</label>
+                                                    <input type="text" name="email_akun" :value="selectedOrder.email_akun || ''" required
+                                                           placeholder="contoh@email.com"
+                                                           class="w-full rounded-lg bg-white/10 border border-white/20 px-3 py-1.5 text-xs text-white placeholder-white/40 focus:border-[#f5a844] focus:ring-0">
+                                                </div>
+                                                <div>
+                                                    <label class="block text-[11px] text-white/60 mb-1">Username / UID (opsional)</label>
+                                                    <input type="text" name="username_akun" :value="selectedOrder.username_akun || ''"
+                                                           placeholder="Nickname / UID in-game"
+                                                           class="w-full rounded-lg bg-white/10 border border-white/20 px-3 py-1.5 text-xs text-white placeholder-white/40 focus:border-[#f5a844] focus:ring-0">
+                                                </div>
+                                                <div>
+                                                    <label class="block text-[11px] text-white/60 mb-1">Password Akun *</label>
+                                                    <input type="text" name="password_akun" :value="selectedOrder.password_akun || ''" required
+                                                           placeholder="Password login akun"
+                                                           class="w-full rounded-lg bg-white/10 border border-white/20 px-3 py-1.5 text-xs text-white placeholder-white/40 focus:border-[#f5a844] focus:ring-0">
+                                                </div>
+                                                <div>
+                                                    <label class="block text-[11px] text-white/60 mb-1">Catatan Tambahan (opsional)</label>
+                                                    <textarea name="catatan_akun" rows="2" x-text="selectedOrder.catatan_akun || ''"
+                                                              placeholder="Misal: Kode 2FA, link email pemulihan, instruksi ganti sandi..."
+                                                              class="w-full rounded-lg bg-white/10 border border-white/20 px-3 py-1.5 text-xs text-white placeholder-white/40 focus:border-[#f5a844] focus:ring-0"></textarea>
+                                                </div>
+                                                <button type="submit"
+                                                        class="w-full px-4 py-2 rounded-xl bg-emerald-500 text-white text-xs font-bold hover:bg-emerald-600 transition"
+                                                        x-text="selectedOrder.akun_dikirim_at ? 'Perbarui & Kirim Ulang Data Akun' : 'Kirim Data Akun ke Pembeli'">
+                                                </button>
+                                            </form>
+                                        </template>
+                                        <template x-if="selectedOrder.pembayaran_status !== 'paid'">
+                                            <p class="text-xs text-amber-300 bg-amber-500/10 border border-amber-400/30 rounded-lg px-3 py-2">
+                                                Data akun baru bisa dikirim setelah pembayaran lunas.
+                                            </p>
+                                        </template>
                                     </div>
                                 </template>
                                 <div class="flex justify-between pt-2 border-t border-white/15">

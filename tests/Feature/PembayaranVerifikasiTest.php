@@ -106,11 +106,17 @@ class PembayaranVerifikasiTest extends TestCase
         [, $pembayaran] = $this->pembayaranJoki();
 
         $this->actingAs($this->admin())
-            ->patch(route('admin.pembayaran.tolak', $pembayaran))
+            ->patch(route('admin.pembayaran.tolak', $pembayaran), [
+                'alasan_tolak' => 'Bukti tidak jelas.',
+            ])
             ->assertRedirect();
 
-        $this->assertSame('pending', $pembayaran->fresh()->status);
-        $this->assertNotNull($pembayaran->fresh()->bukti);
+        $pembayaran->refresh();
+
+        $this->assertSame('pending', $pembayaran->status);
+        $this->assertNull($pembayaran->bukti);
+        $this->assertSame('Bukti tidak jelas.', $pembayaran->alasan_tolak);
+        Storage::disk('public')->assertMissing('bukti-pembayaran/bukti.png');
     }
 
     public function test_verifikasi_tanpa_bukti_ditolak()
@@ -127,7 +133,9 @@ class PembayaranVerifikasiTest extends TestCase
         [, $pembayaran] = $this->pembayaranJoki('paid');
 
         $this->actingAs($this->admin())
-            ->patch(route('admin.pembayaran.tolak', $pembayaran))
+            ->patch(route('admin.pembayaran.tolak', $pembayaran), [
+                'alasan_tolak' => 'Terlambat.',
+            ])
             ->assertStatus(422);
     }
 

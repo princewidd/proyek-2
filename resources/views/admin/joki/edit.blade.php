@@ -40,8 +40,15 @@
 
                     <div>
                         <label class="block text-xs font-semibold text-white mb-1">Game <span class="text-[#f5a844]">*</span></label>
-                        <input type="text" name="game" value="{{ old('game', $paketJoki->game) }}" required
-                            class="w-full rounded-xl bg-white/10 border border-white/20 px-3.5 py-2.5 text-sm text-white placeholder-white/40 focus:border-[#f5a844] focus:ring-1 focus:ring-[#f5a844] focus:outline-none">
+                        <select name="game" required
+                            class="w-full rounded-xl bg-white/10 border border-white/20 px-3.5 py-2.5 text-sm text-white focus:border-[#f5a844] focus:ring-1 focus:ring-[#f5a844] focus:outline-none">
+                            @foreach ($games as $game)
+                                <option value="{{ $game->name }}" @selected(old('game', $paketJoki->game) === $game->name) class="text-gray-900">
+                                    {{ $game->name }}
+                                </option>
+                            @endforeach
+                        </select>
+                        <p class="mt-1 text-xs text-white/50">Pilih dari daftar game agar paket tetap muncul di halaman game yang benar.</p>
                     </div>
 
                     <div>

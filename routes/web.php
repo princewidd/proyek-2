@@ -15,9 +15,6 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReviewController;
 use Illuminate\Support\Facades\Route;
 
-Route::delete('/dashboard/reviews/{review}', [AdminDashboardController::class, 'destroyReview'])
-    ->name('dashboard.reviews.destroy');
-
 // BERANDA
 Route::get('/', [GameController::class, 'index'])
     ->name('beranda');
@@ -118,6 +115,9 @@ Route::middleware(['auth', 'verified', 'admin'])->group(function () {
 
     Route::patch('/admin/pembayaran/{pembayaran}/tolak', [PaymentVerificationController::class, 'tolak'])
         ->name('admin.pembayaran.tolak');
+
+    Route::delete('/dashboard/reviews/{review}', [AdminDashboardController::class, 'destroyReview'])
+        ->name('dashboard.reviews.destroy');
 
     Route::get('/admin/chat', [ChatAdminController::class, 'index'])
         ->name('admin.chat');
