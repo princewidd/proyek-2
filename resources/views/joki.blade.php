@@ -181,17 +181,11 @@
                                 @endif
 
                                 <div class="mt-6 pt-5 border-t border-white/15" x-data="{ showAllReviews: false }">
-                                    <div class="flex items-start justify-between gap-3 mb-4">
-                                        <div>
-                                            <h2 class="text-base font-semibold">Ulasan Penjual</h2>
-                                            <p class="text-xs text-white/60 mt-1">Ulasan toko dari pembeli</p>
-                                        </div>
-                                        <div class="text-right shrink-0">
-                                            <div class="flex items-center justify-end gap-1.5">
-                                                <span class="text-[#f5a844] text-sm">★</span>
-                                                <span class="text-sm sm:text-base font-semibold">{{ number_format($sellerRatingAverage, 1) }}/5</span>
-                                            </div>
-                                            <p class="text-[11px] text-white/60 mt-0.5">{{ $sellerReviewCount }} ulasan</p>
+                                    <div class="flex items-center justify-between gap-3 mb-4">
+                                        <h2 class="text-base font-semibold">Ulasan Penjual ({{ $sellerReviewCount }})</h2>
+                                        <div class="flex items-center gap-1.5 shrink-0">
+                                            <span class="text-[#f5a844] text-sm">★</span>
+                                            <span class="text-sm sm:text-base font-semibold">{{ number_format($sellerRatingAverage, 1) }}/5</span>
                                         </div>
                                     </div>
 

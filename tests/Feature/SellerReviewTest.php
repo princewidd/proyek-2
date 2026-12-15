@@ -53,9 +53,10 @@ class SellerReviewTest extends TestCase
         $response = $this->get(route('game.akun.show', ['slug' => $game->slug, 'akun' => $akun->id]));
 
         $response->assertOk();
-        $response->assertSee('Ulasan Penjual');
+        $response->assertSee('Ulasan Penjual (2)');
         $response->assertSee('4.5');
-        $response->assertSee('2 ulasan');
+        $response->assertDontSee('2 ulasan');
+        $response->assertDontSee('Ulasan toko dari pembeli');
         $response->assertSee('Budi');
         $response->assertSee('Mantap banget');
     }
@@ -82,9 +83,10 @@ class SellerReviewTest extends TestCase
         $response = $this->get(route('game.joki.show', ['slug' => $game->slug, 'kategori' => 'leveling-account']));
 
         $response->assertOk();
-        $response->assertSee('Ulasan Penjual');
+        $response->assertSee('Ulasan Penjual (1)');
         $response->assertSee('5.0');
-        $response->assertSee('1 ulasan');
+        $response->assertDontSee('1 ulasan');
+        $response->assertDontSee('Ulasan toko dari pembeli');
         $response->assertSee('Sari');
         $response->assertSee('Cepat selesai');
     }
