@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\AkunGame;
 use App\Models\Game;
 use App\Models\PaketJoki;
+use App\Models\Review;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
 
@@ -13,6 +14,19 @@ class GameController extends Controller
     public static function games(): Collection
     {
         return Game::orderBy('id')->get();
+    }
+
+    private function sellerReviews(): array
+    {
+        $reviews = Review::with('user')->latest()->get();
+        $count = $reviews->count();
+        $average = $count > 0 ? round((float) $reviews->avg('rating'), 1) : 0.0;
+
+        return [
+            'sellerReviews' => $reviews,
+            'sellerRatingAverage' => $average,
+            'sellerReviewCount' => $count,
+        ];
     }
 
     public function index(Request $request)
@@ -49,12 +63,12 @@ class GameController extends Controller
         $akunGame = AkunGame::where('game', $game->name)
             ->findOrFail((int) $akun);
 
-        return view('akun', [
+        return view('akun', array_merge([
             'game' => $game,
             'slug' => $slug,
             'akunGame' => $akunGame,
             'kategorijoki' => PaketJoki::KATEGORI,
-        ]);
+        ], $this->sellerReviews()));
     }
 
     public function showJoki(string $slug, ?string $kategori = null)
@@ -70,12 +84,12 @@ class GameController extends Controller
             ->orderBy('harga')
             ->get();
 
-        return view('joki', [
+        return view('joki', array_merge([
             'game' => $game,
             'slug' => $slug,
             'kategori' => $kategori,
             'labelKategori' => $kategori !== null ? PaketJoki::KATEGORI[$kategori] : null,
             'paket' => $paket,
-        ]);
+        ], $this->sellerReviews()));
     }
 }
