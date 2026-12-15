@@ -10,18 +10,18 @@ class Pembayaran extends Model
     protected $table = 'pembayaran';
 
     protected $fillable = [
-            'pesanan_joki_id',
-            'transaksi_akun_id',
-            'kode_pembayaran',
-            'metode',
-            'jumlah',
-            'status',
-            'bukti',
-            'alasan_tolak',
-            'snap_token',
-            'midtrans_order_id',
-            'midtrans_status',
-        ];
+        'pesanan_joki_id',
+        'transaksi_akun_id',
+        'kode_pembayaran',
+        'metode',
+        'jumlah',
+        'status',
+        'bukti',
+        'alasan_tolak',
+        'snap_token',
+        'midtrans_order_id',
+        'midtrans_status',
+    ];
 
     public function getStatusLabelAttribute(): string
     {
