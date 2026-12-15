@@ -99,64 +99,84 @@ class MidtransService
             return;
         }
 
-        $statusLama = $pembayaran->status;
+        DB::transaction(function () use ($pembayaran, $transactionStatus, $fraudStatus) {
+            $pembayaran = Pembayaran::whereKey($pembayaran->id)->lockForUpdate()->first();
 
-        $pembayaran->midtrans_status = $transactionStatus;
+            if (! $pembayaran) {
+                return;
+            }
 
-        if ($transactionStatus === 'settlement'
-            || ($transactionStatus === 'capture' && $fraudStatus !== 'challenge')) {
-            $pembayaran->status = 'paid';
-            $pembayaran->transaksiAkun?->update(['status' => 'proses']);
-            $pembayaran->pesananJoki?->update(['status' => 'proses']);
-        } elseif (in_array($transactionStatus, ['cancel', 'deny'], true)) {
-            $pembayaran->status = 'gagal';
-            if ($pembayaran->transaksiAkun && $pembayaran->transaksiAkun->status !== 'batal') {
-                $pembayaran->transaksiAkun->update(['status' => 'batal']);
-            }
-            if ($pembayaran->pesananJoki && $pembayaran->pesananJoki->status !== 'batal') {
-                $pembayaran->pesananJoki->update(['status' => 'batal']);
-            }
-        } elseif ($transactionStatus === 'expire') {
-            $pembayaran->status = 'kadaluarsa';
-            if ($pembayaran->transaksiAkun && $pembayaran->transaksiAkun->status !== 'batal') {
-                $pembayaran->transaksiAkun->update(['status' => 'batal']);
-            }
-            if ($pembayaran->pesananJoki && $pembayaran->pesananJoki->status !== 'batal') {
-                $pembayaran->pesananJoki->update(['status' => 'batal']);
-            }
-        }
+            $statusLama = $pembayaran->status;
+            $targetStatus = match (true) {
+                $transactionStatus === 'settlement' => 'paid',
+                $transactionStatus === 'capture' && $fraudStatus !== 'challenge' => 'paid',
+                in_array($transactionStatus, ['cancel', 'deny'], true) => 'gagal',
+                $transactionStatus === 'expire' => 'kadaluarsa',
+                default => null,
+            };
 
-        $pembayaran->save();
+            if ($targetStatus === null) {
+                $pembayaran->update(['midtrans_status' => $transactionStatus]);
 
-        if ($statusLama === 'pending'
-            && in_array($transactionStatus, ['cancel', 'deny', 'expire'], true)) {
-            self::kembalikanStok($pembayaran);
-        }
+                return;
+            }
+
+            if (in_array($statusLama, ['paid', 'gagal', 'kadaluarsa', 'batal'], true)) {
+                if ($pembayaran->midtrans_status !== $transactionStatus) {
+                    $pembayaran->update(['midtrans_status' => $transactionStatus]);
+                }
+
+                return;
+            }
+
+            $pembayaran->midtrans_status = $transactionStatus;
+            $pembayaran->status = $targetStatus;
+            $pembayaran->save();
+
+            if ($targetStatus === 'paid') {
+                $pembayaran->transaksiAkun?->update(['status' => 'proses']);
+                $pembayaran->pesananJoki?->update(['status' => 'proses']);
+
+                return;
+            }
+
+            $transaksi = $pembayaran->transaksiAkun;
+            if ($transaksi && $transaksi->status !== 'batal') {
+                $transaksi->update(['status' => 'batal']);
+            }
+
+            $pesanan = $pembayaran->pesananJoki;
+            if ($pesanan && $pesanan->status !== 'batal') {
+                $pesanan->update(['status' => 'batal']);
+            }
+
+            if ($statusLama === 'pending') {
+                self::kembalikanStok($pembayaran);
+            }
+        });
     }
 
     private static function kembalikanStok(Pembayaran $pembayaran): void
     {
-        $akun = $pembayaran->transaksiAkun?->akunGame;
+        $akunId = $pembayaran->transaksiAkun?->akun_game_id;
+
+        if (! $akunId) {
+            return;
+        }
+
+        $akun = AkunGame::whereKey($akunId)->lockForUpdate()->first();
 
         if (! $akun) {
             return;
         }
 
-        DB::transaction(function () use ($akun) {
-            $akun = AkunGame::whereKey($akun->id)->lockForUpdate()->first();
-
-            if (! $akun) {
-                return;
-            }
-
-            if ($akun->multiple_quantity) {
-                $akun->update([
-                    'quantity' => (int) $akun->quantity + 1,
-                    'status' => 'tersedia',
-                ]);
-            } else {
-                $akun->update(['status' => 'tersedia']);
-            }
-        });
+        if ($akun->multiple_quantity) {
+            $akun->update([
+                'quantity' => (int) $akun->quantity + 1,
+                'status' => 'tersedia',
+            ]);
+        } else {
+            $akun->update(['status' => 'tersedia']);
+        }
     }
 }
