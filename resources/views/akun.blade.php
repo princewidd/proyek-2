@@ -214,7 +214,7 @@
                 </div>
 
                 <!-- KOLOM KANAN: IDENTITAS TOKO + KARTU HARGA & TOMBOL BELI -->
-                <div class="space-y-4 lg:sticky lg:top-16">
+                <div class="space-y-4 lg:sticky lg:top-20">
 
                     <!-- KARTU HARGA & TOMBOL BELI -->
                     <!-- KARTU HARGA & TOMBOL BELI -->
