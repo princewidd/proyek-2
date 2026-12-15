@@ -60,7 +60,7 @@ class ChatController extends Controller
         $user->update(['last_seen_at' => now()]);
 
         $chat = $user->chats()->latest()->first();
-        $messages = $chat ? $chat->detailChats()->with('pengirim')->orderBy('id')->get() : collect();
+        $after = (int) $request->query('after', 0);
 
         if ($chat) {
             $chat->detailChats()
@@ -68,6 +68,14 @@ class ChatController extends Controller
                 ->where('dibaca', false)
                 ->update(['dibaca' => true]);
         }
+
+        $messages = $chat
+            ? $chat->detailChats()
+                ->with('pengirim')
+                ->when($after > 0, fn ($q) => $q->where('id', '>', $after))
+                ->orderBy('id')
+                ->get()
+            : collect();
 
         $admin = $chat?->admin;
 
@@ -81,7 +89,7 @@ class ChatController extends Controller
                 'nama' => $m->pengirim->name,
                 'pesan' => $m->pesan,
                 'waktu' => $m->created_at->format('d M Y, H:i'),
-            ]),
+            ])->values(),
             'admin_online' => $admin !== null && $admin->isOnline(),
         ]);
     }

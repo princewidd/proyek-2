@@ -85,7 +85,12 @@ class ChatAdminController extends Controller
             ->where('dibaca', false)
             ->update(['dibaca' => true]);
 
-        $messages = $chat->detailChats()->with('pengirim')->orderBy('id')->get();
+        $after = (int) $request->query('after', 0);
+        $messages = $chat->detailChats()
+            ->with('pengirim')
+            ->when($after > 0, fn ($q) => $q->where('id', '>', $after))
+            ->orderBy('id')
+            ->get();
 
         return response()->json([
             'status' => $chat->status,
@@ -96,7 +101,7 @@ class ChatAdminController extends Controller
                 'nama' => $m->pengirim->name,
                 'pesan' => $m->pesan,
                 'waktu' => $m->created_at->format('d M Y, H:i'),
-            ]),
+            ])->values(),
         ]);
     }
 

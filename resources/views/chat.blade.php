@@ -143,17 +143,23 @@
 
                 async poll() {
                     try {
-                        const res = await fetch('{{ route('chat.poll') }}', {
+                        const lastId = this.messages.length ? this.messages[this.messages.length - 1].id : 0;
+                        const res = await fetch('{{ route('chat.poll') }}?after=' + lastId, {
                             headers: { 'Accept': 'application/json' },
                         });
                         if (!res.ok) return;
                         const data = await res.json();
 
-                        const hadNewMessages = data.messages.length > this.messages.length;
-                        const shouldScroll = hadNewMessages && this.isNearBottom();
-
                         this.adminOnline = data.admin_online;
-                        this.messages = data.messages;
+
+                        if (data.messages.length === 0) return;
+
+                        const knownIds = new Set(this.messages.map((m) => m.id));
+                        const incoming = data.messages.filter((m) => !knownIds.has(m.id));
+                        if (incoming.length === 0) return;
+
+                        const shouldScroll = this.isNearBottom();
+                        this.messages.push(...incoming);
 
                         if (shouldScroll) {
                             this.scrollToBottom();
