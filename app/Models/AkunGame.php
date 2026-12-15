@@ -44,7 +44,12 @@ class AkunGame extends Model
         return Attribute::get(fn () => self::urlGambar($this->gambar));
     }
 
-    public static function urlGambar(?string $path): ?string
+    protected function gambarThumbUrl(): Attribute
+    {
+        return Attribute::get(fn () => self::urlGambar($this->gambar, true));
+    }
+
+    public static function urlGambar(?string $path, bool $thumbnail = false): ?string
     {
         if ($path === null || $path === '') {
             return null;
@@ -55,7 +60,18 @@ class AkunGame extends Model
         }
 
         if (str_starts_with($path, 'akun-game/')) {
-            return asset('storage/'.$path);
+            $target = $path;
+
+            if ($thumbnail) {
+                $thumbPath = preg_replace('#^akun-game/#', 'akun-game/thumbs/', $path, 1) ?? $path;
+                $fullThumbPath = storage_path('app/public/'.$thumbPath);
+
+                if (is_file($fullThumbPath)) {
+                    $target = $thumbPath;
+                }
+            }
+
+            return asset('storage/'.$target);
         }
 
         return asset($path);

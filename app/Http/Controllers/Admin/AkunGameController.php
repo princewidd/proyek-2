@@ -6,8 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Http\Controllers\GameController;
 use App\Models\AkunGame;
 use App\Services\GameService;
+use App\Services\ImageService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 
 class AkunGameController extends Controller
 {
@@ -59,15 +59,14 @@ class AkunGameController extends Controller
         }
 
         if ($request->hasFile('gambar')) {
-            $validated['gambar'] = $request->file('gambar')
-                ->store('akun-game', 'public');
+            $validated['gambar'] = ImageService::storeAkunImage($request->file('gambar'));
         }
 
         $gambarTambahan = [];
 
         if ($request->hasFile('gambar_tambahan')) {
             foreach ($request->file('gambar_tambahan') as $file) {
-                $gambarTambahan[] = $file->store('akun-game', 'public');
+                $gambarTambahan[] = ImageService::storeAkunImage($file);
             }
         }
 
@@ -126,8 +125,7 @@ class AkunGameController extends Controller
         if ($request->hasFile('gambar')) {
             $this->hapusGambar($akunGame->gambar);
 
-            $validated['gambar'] = $request->file('gambar')
-                ->store('akun-game', 'public');
+            $validated['gambar'] = ImageService::storeAkunImage($request->file('gambar'));
         }
 
         $gambarTambahanLama = $akunGame->gambar_tambahan ?? [];
@@ -148,7 +146,7 @@ class AkunGameController extends Controller
         if ($request->hasFile('gambar_tambahan')) {
             foreach ($request->file('gambar_tambahan') as $file) {
                 if (count($gambarTambahanLama) < 7) {
-                    $gambarTambahanLama[] = $file->store('akun-game', 'public');
+                    $gambarTambahanLama[] = ImageService::storeAkunImage($file);
                 }
             }
         }
@@ -186,8 +184,6 @@ class AkunGameController extends Controller
 
     private function hapusGambar(?string $gambar): void
     {
-        if ($gambar && str_starts_with($gambar, 'akun-game/')) {
-            Storage::disk('public')->delete($gambar);
-        }
+        ImageService::deleteAkunImage($gambar);
     }
 }

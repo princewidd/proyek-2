@@ -237,7 +237,7 @@
                 @foreach ($games as $game)
                     <a href="{{ route('game.show', \Illuminate\Support\Str::slug($game['name'])) }}" class="group rounded-xl overflow-hidden bg-[#1e2a44] shadow hover:shadow-lg transition duration-200">
                         <div class="aspect-video overflow-hidden">
-                            <img src="{{ $game['gambar_url'] }}" alt="{{ $game['name'] }}"
+                            <img src="{{ $game['gambar_url'] }}" alt="{{ $game['name'] }}" loading="lazy" decoding="async"
                                 class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
                         </div>
                         <div class="px-2 py-2">
