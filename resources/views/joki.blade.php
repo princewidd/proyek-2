@@ -165,7 +165,7 @@
                     </div>
 
                     <!-- KANAN: IDENTITAS TOKO + CARD NAVY SIMPEL -->
-                    <div class="space-y-4">
+                    <div class="space-y-4 lg:sticky lg:top-20">
 
                         <!-- CARD HARGA & TOMBOL BELI -->
                         <div class="bg-[#1e2a44] text-white rounded-lg p-6 sm:p-8 flex flex-col justify-between">
