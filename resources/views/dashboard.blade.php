@@ -973,7 +973,7 @@
                                                 {{ str_repeat("\u{2605}", $review->rating) }}{{ str_repeat("\u{2606}", 5 - $review->rating) }}
                                             </span>
                                             <span class="text-[11px] text-white/50">
-                                                ? {{ $review->created_at?->format('d F Y, H:i') }}
+                                                &#9733; {{ $review->created_at?->format('d F Y, H:i') }}
                                             </span>
                                         </div>
 

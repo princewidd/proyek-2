@@ -251,7 +251,7 @@
                                     <div class="flex items-center justify-between gap-3 mb-4">
                                         <h2 class="text-base font-semibold">Ulasan Penjual ({{ $sellerReviewCount }})</h2>
                                         <div class="flex items-center gap-1.5 shrink-0">
-                                            <span class="text-[#f5a844] text-sm">?</span>
+                                            <span class="text-[#f5a844] text-sm">&#9733;</span>
                                             <span class="text-sm sm:text-base font-semibold">{{ number_format($sellerRatingAverage, 1) }}/5</span>
                                         </div>
                                     </div>
@@ -268,7 +268,7 @@
                                                     <div class="min-w-0 flex-1">
                                                         <div class="flex flex-wrap items-center gap-2">
                                                             <span class="text-sm font-semibold text-white">{{ $review->user?->name ?? 'Pembeli' }}</span>
-                                                            <span class="text-xs text-[#f5a844] tracking-wide">{{ str_repeat('?', $review->rating) }}{{ str_repeat('?', 5 - $review->rating) }}</span>
+                                                            <span class="text-xs text-[#f5a844] tracking-wide">{{ str_repeat("\u{2605}", $review->rating) }}{{ str_repeat("\u{2606}", 5 - $review->rating) }}</span>
                                                             <span class="text-[11px] text-white/50">{{ $review->created_at?->format('d M Y') }}</span>
                                                         </div>
                                                         <p class="text-[11px] text-[#f5a844]/90 mt-0.5 truncate">{{ $review->item_title }}</p>
@@ -311,18 +311,18 @@
     <!-- MODAL PEMBAYARAN JOKI -->
     @if ($selectedPaket)
     <div x-show="pay" x-cloak class="fixed inset-0 z-50 grid place-items-center p-4" role="dialog" aria-modal="true">
-        <div class="fixed inset-0 bg-black/60 backdrop-blur-sm" x-transition.opacity @click="pay = false"></div>
+        <div class="fixed inset-0 bg-black/70" x-transition:enter="transition-opacity ease-out duration-200" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" x-transition:leave="transition-opacity ease-in duration-150" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0" @click="pay = false"></div>
 
         <form method="POST" action="{{ route('beli.joki.store') }}"
-              x-show="pay" x-transition.scale.origin.center.duration.200ms
-              class="relative w-full max-w-lg max-h-[calc(100vh-32px)] overflow-y-auto bg-[#1e2a44] text-white border border-white/15 rounded-2xl shadow-2xl">
+              x-show="pay" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 scale-95 translate-y-2" x-transition:enter-end="opacity-100 scale-100 translate-y-0" x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100 scale-100 translate-y-0" x-transition:leave-end="opacity-0 scale-95 translate-y-2"
+              class="relative transform-gpu w-full max-w-lg max-h-[calc(100vh-32px)] overflow-y-auto bg-[#1e2a44] text-white border border-white/15 rounded-2xl shadow-2xl">
 
             @csrf
             <input type="hidden" name="paket_joki_id" :value="pilih">
             <input type="hidden" name="quantity" :value="qty || 1">
 
             <!-- HEADER -->
-            <header class="flex items-center justify-between px-5 sm:px-6 py-4 border-b border-white/10 sticky top-0 bg-[#1e2a44]/95 backdrop-blur z-10">
+            <header class="flex items-center justify-between px-5 sm:px-6 py-4 border-b border-white/10 sticky top-0 bg-[#1e2a44] z-10">
                 <div class="flex items-center gap-3">
                     <img src="{{ asset('img/beranda/zeroshop-white-49a3bd4-1.png') }}" alt="ZeroShop" class="w-9 h-9 rounded-lg object-cover shrink-0">
                     <div>
