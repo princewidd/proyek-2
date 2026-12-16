@@ -155,7 +155,7 @@ class DashboardController extends Controller
         $balanceAmount = $allOrders->where('category', 'completed')->sum('price');
         $withdrawnAmount = 0;
 
-        $listingAkun = AkunGame::latest()->get();
+        $allListingAkun = AkunGame::latest()->get(); $listingAkun = $allListingAkun->where('status', 'tersedia')->values();
         $listingJoki = PaketJoki::latest()->get();
 
         // Ambil review yang terhubung dengan transaksi selesai (anti fake review)
@@ -181,8 +181,8 @@ class DashboardController extends Controller
                 'on_hold' => $onHoldAmount,
                 'balance' => $balanceAmount,
                 'withdrawn' => $withdrawnAmount,
-                'total_products' => $listingAkun->count() + $listingJoki->count(),
-                'sold_products' => $listingAkun->where('status', 'terjual')->count() + $allOrders->where('category', 'completed')->count(),
+                'total_products' => $allListingAkun->count() + $listingJoki->count(),
+                'sold_products' => $allListingAkun->where('status', 'terjual')->count() + $allOrders->where('category', 'completed')->count(),
             ],
         ]);
     }

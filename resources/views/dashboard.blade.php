@@ -56,7 +56,7 @@
     showFilters: false,
 
     dashSubTab: 'order-status',
-    orderFilter: 'all',
+    orderFilter: 'all', orderHistoryFilter: 'all',
     orderSearch: '',
     copiedId: '',
     selectedOrder: null,
@@ -67,7 +67,7 @@
 
     get filteredOrders() {
         return this.orders.filter(o => {
-            if (o.category === 'cancelled') return false;
+            if (o.category === 'cancelled' || o.category === 'completed') return false;
             if (this.orderFilter !== 'all' && o.category !== this.orderFilter) return false;
             if (this.orderSearch.trim() !== '') {
                 const q = this.orderSearch.toLowerCase();
@@ -90,7 +90,7 @@
             .reduce((total, o) => total + Number(o.price || 0), 0);
     },
 
-    get balanceHistoryItems() {
+    get completedOrders() { return this.orders.filter(o => o.category === 'completed' && (this.orderHistoryFilter === 'all' || o.type_raw === this.orderHistoryFilter) && (!this.orderSearch.trim() || (o.title + ' ' + o.buyer_name + ' ' + o.buyer_username + ' ' + o.id + ' ' + o.game).toLowerCase().includes(this.orderSearch.toLowerCase()))); }, get balanceHistoryItems() {
         return this.orders
             .filter(o => o.category === 'completed')
             .filter(o => {
@@ -365,7 +365,7 @@
                                     </p>
                                     <p class="text-xs text-white/60 truncate mt-0.5">
                                         Accounts / {{ $listing->game }}
-                                        {{ $listing->server ? '• ' . $listing->server : '' }}
+                                        {{ $listing->server ? 'â€¢ ' . $listing->server : '' }}
                                     </p>
                                     <p class="text-xs text-white/50 mt-1">
                                         {{ $listing->created_at->translatedFormat('d F Y') }}
@@ -536,7 +536,7 @@
                     <div class="flex flex-wrap items-center gap-5 border-b border-gray-200 mb-4">
                         @foreach ([
                             'order-status' => 'Order Status',
-                            'balance-history' => 'Balance History',
+                            'balance-history' => 'Balance History', 'order-history' => 'Order History',
                         ] as $subKey => $subLabel)
                             <button
                                 type="button"
@@ -559,11 +559,11 @@
                             class="rounded-lg bg-[#1e2a44] border border-[#1e2a44] px-3.5 py-2 text-xs font-semibold text-white focus:ring-2 focus:ring-[#f5a844] focus:outline-none sm:w-44"
                         >
                             <option value="all">All ({{ $allOrders->count() }})</option>
-                            <option value="completed">Good Delivery ({{ $allOrders->where('category', 'completed')->count() }})</option>
+                            <option value="on_hold">On Hold</option>
                             <option value="on_going">On Going ({{ $allOrders->where('category', 'on_going')->count() }})</option>
                         </select>
 
-                        <div style="display: flex; align-items: center; gap: 8px; padding: 0 12px;"
+                        <select x-show="dashSubTab === 'order-history'" x-cloak x-model="orderHistoryFilter" class="rounded-lg bg-[#1e2a44] border border-[#1e2a44] px-3.5 py-2 text-xs font-semibold text-white focus:ring-2 focus:ring-[#f5a844] focus:outline-none sm:w-44"><option value="all">All (Accounts & Joki)</option><option value="akun">Accounts</option><option value="joki">Joki</option></select><div style="display: flex; align-items: center; gap: 8px; padding: 0 12px;"
                             class="rounded-lg bg-[#1e2a44] border border-[#1e2a44] focus-within:ring-2 focus-within:ring-[#f5a844] sm:w-60">
                             <svg class="w-4 h-4 text-white/50 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                 <circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/>
@@ -571,7 +571,7 @@
                             <input
                                 type="text"
                                 x-model="orderSearch"
-                                :placeholder="dashSubTab === 'balance-history' ? 'Search history...' : 'Search listing...'"
+                                :placeholder="dashSubTab === 'order-status' ? 'Search listing...' : 'Search history...'"
                                 style="background: transparent; border: none; outline: none; box-shadow: none;"
                                 class="w-full py-2 px-0 text-xs text-white placeholder-white/50"
                             >
@@ -723,9 +723,7 @@
 
                         <div x-show="balanceHistoryItems.length === 0" x-cloak
                             class="rounded-xl border border-dashed border-gray-300 p-12 text-center text-sm text-gray-500">
-                            Belum ada riwayat saldo masuk (Earning).
-                        </div>
-                    </div>
+                            Belum ada riwayat saldo masuk (Earning).</div></div><div x-show="dashSubTab === 'order-history'" x-cloak class="space-y-3"><template x-for="order in completedOrders" :key="'oh-' + order.id"><div class="rounded-xl bg-[#1e2a44] p-4 shadow-sm text-white"><div class="order-row-grid"><div class="flex items-center gap-3 min-w-0"><div class="w-9 h-9 rounded-full bg-[#f5a844] text-[#1e2a44] font-bold text-xs flex items-center justify-center shrink-0 uppercase"><span x-text="order.buyer_name.charAt(0)"></span></div><div class="min-w-0"><p class="text-[11px] text-white/50">Buyer:</p><p class="text-xs font-semibold text-white truncate" x-text="order.buyer_name"></p><p class="text-[11px] text-white/60 truncate" x-text="order.buyer_username"></p></div></div><div class="min-w-0"><p class="text-[11px] text-white/50">Order ID:</p><div class="flex items-center gap-1.5 mt-0.5"><span class="text-xs font-semibold text-white truncate" x-text="order.id"></span><button type="button" @click="copyOrderId(order.id)" class="text-white/60 hover:text-[#f5a844] shrink-0" title="Salin Order ID"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg></button></div><span x-show="copiedId === order.id" x-cloak class="text-[10px] text-[#f5a844] font-semibold">Copied!</span></div><div class="min-w-0"><p class="text-[11px] text-white/50">Order Title:</p><p class="text-xs font-semibold text-white line-clamp-2 mt-0.5" x-text="order.title"></p></div><div><p class="text-[11px] text-white/50">Purchase Date:</p><p class="text-xs font-medium text-white mt-0.5" x-text="order.date"></p></div><div><p class="text-[11px] text-white/50">Price:</p><p class="text-xs font-bold text-[#f5a844] mt-0.5" x-text="formatRupiah(order.price)"></p></div><div class="flex items-center justify-between md:justify-end gap-2"><span class="inline-flex px-3 py-1 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-400/40 whitespace-nowrap">Selesai</span><button type="button" @click="selectedOrder = order" class="p-1.5 rounded-lg text-white/70 hover:text-white hover:bg-white/10 transition" title="Detail"><svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button></div></div></div></template><div x-show="completedOrders.length === 0" x-cloak class="rounded-xl border border-dashed border-gray-300 p-12 text-center text-sm text-gray-500">Belum ada riwayat pesanan akun maupun joki yang selesai.</div></div>
                 </div>
 
                 <!-- Modal Detail Order -->
@@ -735,7 +733,7 @@
                     <div class="bg-[#1e2a44] text-white rounded-2xl shadow-xl w-full max-w-md p-5 border border-white/15" style="max-height: 90vh; overflow-y: auto;">
                         <div class="flex items-center justify-between pb-3 border-b border-white/15">
                             <h3 class="text-base font-bold text-[#f5a844]">Detail Transaksi</h3>
-                            <button type="button" @click="selectedOrder = null" class="text-white/60 hover:text-white text-lg">✕</button>
+                            <button type="button" @click="selectedOrder = null" class="text-white/60 hover:text-white text-lg">âœ•</button>
                         </div>
 
                         <template x-if="selectedOrder">
@@ -972,10 +970,10 @@
                                                 {{ $review->user?->name ?? 'Pembeli' }}
                                             </span>
                                             <span class="text-xs text-[#f5a844] tracking-wider">
-                                                {{ str_repeat('★', $review->rating) }}{{ str_repeat('☆', 5 - $review->rating) }}
+                                                {{ str_repeat('â˜…', $review->rating) }}{{ str_repeat('â˜†', 5 - $review->rating) }}
                                             </span>
                                             <span class="text-[11px] text-white/50">
-                                                � {{ $review->created_at?->format('d F Y, H:i') }}
+                                                ï¿½ {{ $review->created_at?->format('d F Y, H:i') }}
                                             </span>
                                         </div>
 
