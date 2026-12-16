@@ -52,6 +52,7 @@
             cursor: pointer;
         }
     </style>
+<style>.upload-slot{position:relative}.upload-slot .btn-hapus-foto{opacity:0;transition:opacity .15s ease}.upload-slot:hover .btn-hapus-foto{opacity:1}</style>
 </head>
 
 <body
@@ -537,9 +538,9 @@
 
                             <!-- Slot 2 - 8: Gambar Tambahan (7 slot = pas 2 baris x 4 kolom) -->
                             <template x-for="slot in 7" :key="slot">
-                                <label class="upload-slot rounded-xl bg-[#1e2a44] border border-white/15 hover:border-[#f5a844] transition">
+                                <label x-data="{ hover: false }" @mouseenter="hover = true" @mouseleave="hover = false" class="upload-slot rounded-xl bg-[#1e2a44] border border-white/15 hover:border-[#f5a844] transition" style="position: relative;">
                                     <template x-if="extraPreviews[slot - 1]">
-                                        <img :src="extraPreviews[slot - 1]" style="width: 100%; height: 100%; object-fit: cover;">
+                                        <div style="width: 100%; height: 100%; position: relative;"><img :src="extraPreviews[slot - 1]" style="width: 100%; height: 100%; object-fit: cover;"><button type="button" x-show="hover" @click.prevent.stop="extraPreviews[slot - 1] = null; $event.target.closest('label').querySelector('input').value = ''" style="position: absolute; top: 5px; right: 5px; width: 22px; height: 22px; border-radius: 9999px; background: rgba(239,68,68,0.95); color: #fff; font-size: 12px; font-weight: bold; display: flex; align-items: center; justify-content: center; z-index: 10;" title="Hapus foto ini">✕</button></div>
                                     </template>
                                     <template x-if="!extraPreviews[slot - 1]">
                                         <div class="text-center">

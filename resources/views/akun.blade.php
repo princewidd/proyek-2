@@ -148,13 +148,41 @@
             <section class="grid grid-cols-1 lg:grid-cols-[minmax(0,560px)_minmax(0,1fr)] gap-6 lg:gap-10 items-start pb-10">
                 <!-- KOLOM KIRI: GAMBAR + CARD DESKRIPSI DI BAWAHNYA -->
                 <div class="space-y-4 w-full max-w-[560px] mx-auto lg:mx-0">
-                    <!-- MEDIA -->
-                    <div class="rounded-lg overflow-hidden bg-[#172038] aspect-[745/700]">
-                        @if ($akunGame->gambar_url)
-                            <img src="{{ $akunGame->gambar_url }}" alt="{{ $akunGame->judul }}" class="w-full h-full object-cover">
-                        @else
-                            <div class="w-full h-full flex items-center justify-center text-white/40 text-sm font-semibold">AKUN</div>
-                        @endif
+                                        @php
+                        $semuaFoto = collect([$akunGame->gambar])->merge($akunGame->gambar_tambahan ?? [])->filter()->unique()->map(fn($p) => \App\Models\AkunGame::urlGambar($p))->filter()->values();
+                    @endphp
+                    <div class="space-y-2.5" x-data="{ images: @js($semuaFoto), current: 0, startX: 0, isDragging: false, next(){ if(this.images.length>1) this.current=(this.current+1)%this.images.length }, prev(){ if(this.images.length>1) this.current=(this.current-1+this.images.length)%this.images.length }, onStart(x){ this.startX=x; this.isDragging=true }, onEnd(x){ if(!this.isDragging) return; const d=x-this.startX; if(Math.abs(d)>40) d<0?this.next():this.prev(); this.isDragging=false } }">
+                        <div class="relative rounded-lg overflow-hidden bg-[#172038] aspect-[745/700] select-none group" @touchstart.passive="onStart($event.touches[0].clientX)" @touchend="onEnd($event.changedTouches[0].clientX)" @mousedown="onStart($event.clientX)" @mouseup="onEnd($event.clientX)" @mouseleave="isDragging=false">
+                            <template x-if="images.length > 0">
+                                <div class="w-full h-full flex transition-transform duration-300 ease-out" :style="`transform: translateX(-${current * 100}%)`">
+                                    <template x-for="(img, idx) in images" :key="idx">
+                                        <img :src="img" :alt="`{{ addslashes($akunGame->judul) }} - Foto ${idx + 1}`" draggable="false" class="w-full h-full object-cover shrink-0">
+                                    </template>
+                                </div>
+                            </template>
+                            <template x-if="images.length === 0"><div class="w-full h-full flex items-center justify-center text-white/40 text-sm font-semibold">AKUN</div></template>
+                            <template x-if="images.length > 1">
+                                <div>
+                                    <button type="button" @click.stop="prev()" class="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-[#1e2a44]/85 hover:bg-[#1e2a44] text-white flex items-center justify-center shadow-md transition">&#10094;</button>
+                                    <button type="button" @click.stop="next()" class="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-[#1e2a44]/85 hover:bg-[#1e2a44] text-white flex items-center justify-center shadow-md transition">&#10095;</button>
+                                    <div class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-black/60 text-white text-xs font-medium" x-text="`${current + 1} / ${images.length}`"></div>
+                                    <div class="absolute bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-black/45">
+                                        <template x-for="(img, idx) in images" :key="'d-'+idx">
+                                            <button type="button" @click.stop="current = idx" class="h-2 rounded-full transition-all" :class="current === idx ? 'w-5 bg-[#f5a844]' : 'w-2 bg-white/60'"></button>
+                                        </template>
+                                    </div>
+                                </div>
+                            </template>
+                        </div>
+                        <template x-if="images.length > 1">
+                            <div class="flex gap-2 overflow-x-auto pb-1">
+                                <template x-for="(img, idx) in images" :key="'t-'+idx">
+                                    <button type="button" @click="current = idx" class="relative w-16 h-16 sm:w-20 sm:h-20 rounded-lg overflow-hidden shrink-0 border-2 transition" :class="current === idx ? 'border-[#f5a844] ring-2 ring-[#f5a844]/40' : 'border-transparent opacity-65 hover:opacity-100'">
+                                        <img :src="img" class="w-full h-full object-cover">
+                                    </button>
+                                </template>
+                            </div>
+                        </template>
                     </div>
 
                     <!-- CARD DESKRIPSI AKUN -->
@@ -165,51 +193,6 @@
                         <p class="text-white/80 text-xs sm:text-sm leading-relaxed whitespace-pre-line">
                             {{ $akunGame->deskripsi ?: 'Belum ada deskripsi untuk akun ini.' }}
                         </p>
-                    </div>
-
-                    <!-- ULASAN PENJUAL -->
-                    <div class="rounded-lg bg-[#1e2a44] p-5 sm:p-6 text-white" x-data="{ showAllReviews: false }">
-                        <div class="flex items-center justify-between gap-3 border-b border-white/15 pb-3 mb-4">
-                            <h2 class="text-base sm:text-lg font-semibold">Ulasan Penjual ({{ $sellerReviewCount }})</h2>
-                            <div class="flex items-center gap-1.5 shrink-0">
-                                <span class="text-[#f5a844] text-sm">★</span>
-                                <span class="text-sm sm:text-base font-semibold">{{ number_format($sellerRatingAverage, 1) }}/5</span>
-                            </div>
-                        </div>
-
-                        @if ($sellerReviews->isEmpty())
-                            <p class="text-sm text-white/60">Belum ada ulasan.</p>
-                        @else
-                            <div class="space-y-4">
-                                @foreach ($sellerReviews as $index => $review)
-                                    <div class="flex items-start gap-3" x-show="showAllReviews || {{ $index }} < 5" x-cloak>
-                                        <div class="w-9 h-9 rounded-full bg-[#f5a844] text-[#1e2a44] font-bold text-xs flex items-center justify-center shrink-0 uppercase">
-                                            {{ substr($review->user?->name ?? 'P', 0, 1) }}
-                                        </div>
-                                        <div class="min-w-0 flex-1">
-                                            <div class="flex flex-wrap items-center gap-2">
-                                                <span class="text-sm font-semibold text-white">{{ $review->user?->name ?? 'Pembeli' }}</span>
-                                                <span class="text-xs text-[#f5a844] tracking-wide">{{ str_repeat('★', $review->rating) }}{{ str_repeat('☆', 5 - $review->rating) }}</span>
-                                                <span class="text-[11px] text-white/50">{{ $review->created_at?->format('d M Y') }}</span>
-                                            </div>
-                                            <p class="text-[11px] text-[#f5a844]/90 mt-0.5 truncate">{{ $review->item_title }}</p>
-                                            @if ($review->komentar)
-                                                <p class="text-xs sm:text-sm text-white/80 leading-relaxed mt-1">{{ $review->komentar }}</p>
-                                            @endif
-                                        </div>
-                                    </div>
-                                @endforeach
-                            </div>
-
-                            @if ($sellerReviewCount > 5)
-                                <button type="button"
-                                        @click="showAllReviews = !showAllReviews"
-                                        class="mt-4 text-xs sm:text-sm font-semibold text-[#f5a844] hover:text-[#ffbe63] transition">
-                                    <span x-show="!showAllReviews">Tampilkan lebih banyak</span>
-                                    <span x-show="showAllReviews" x-cloak>Tampilkan lebih sedikit</span>
-                                </button>
-                            @endif
-                        @endif
                     </div>
                 </div>
 
@@ -255,6 +238,51 @@
                             @endif
                         </div>
                     </aside>
+
+                    <!-- ULASAN PENJUAL -->
+                    <div class="rounded-lg bg-[#1e2a44] p-5 sm:p-6 text-white" x-data="{ showAllReviews: false }">
+                        <div class="flex items-center justify-between gap-3 border-b border-white/15 pb-3 mb-4">
+                            <h2 class="text-base sm:text-lg font-semibold">Ulasan Penjual ({{ $sellerReviewCount }})</h2>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <span class="text-[#f5a844] text-sm">★</span>
+                                <span class="text-sm sm:text-base font-semibold">{{ number_format($sellerRatingAverage, 1) }}/5</span>
+                            </div>
+                        </div>
+
+                        @if ($sellerReviews->isEmpty())
+                            <p class="text-sm text-white/60">Belum ada ulasan.</p>
+                        @else
+                            <div class="space-y-4">
+                                @foreach ($sellerReviews as $index => $review)
+                                    <div class="flex items-start gap-3" x-show="showAllReviews || {{ $index }} < 5" x-cloak>
+                                        <div class="w-9 h-9 rounded-full bg-[#f5a844] text-[#1e2a44] font-bold text-xs flex items-center justify-center shrink-0 uppercase">
+                                            {{ substr($review->user?->name ?? 'P', 0, 1) }}
+                                        </div>
+                                        <div class="min-w-0 flex-1">
+                                            <div class="flex flex-wrap items-center gap-2">
+                                                <span class="text-sm font-semibold text-white">{{ $review->user?->name ?? 'Pembeli' }}</span>
+                                                <span class="text-xs text-[#f5a844] tracking-wide">{{ str_repeat('★', $review->rating) }}{{ str_repeat('☆', 5 - $review->rating) }}</span>
+                                                <span class="text-[11px] text-white/50">{{ $review->created_at?->format('d M Y') }}</span>
+                                            </div>
+                                            <p class="text-[11px] text-[#f5a844]/90 mt-0.5 truncate">{{ $review->item_title }}</p>
+                                            @if ($review->komentar)
+                                                <p class="text-xs sm:text-sm text-white/80 leading-relaxed mt-1">{{ $review->komentar }}</p>
+                                            @endif
+                                        </div>
+                                    </div>
+                                @endforeach
+                            </div>
+
+                            @if ($sellerReviewCount > 5)
+                                <button type="button"
+                                        @click="showAllReviews = !showAllReviews"
+                                        class="mt-4 text-xs sm:text-sm font-semibold text-[#f5a844] hover:text-[#ffbe63] transition">
+                                    <span x-show="!showAllReviews">Tampilkan lebih banyak</span>
+                                    <span x-show="showAllReviews" x-cloak>Tampilkan lebih sedikit</span>
+                                </button>
+                            @endif
+                        @endif
+                    </div>
                 </div>
             </section>
 

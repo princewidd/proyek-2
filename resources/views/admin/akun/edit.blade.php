@@ -52,6 +52,7 @@
             cursor: pointer;
         }
     </style>
+<style>.upload-slot{position:relative}.upload-slot .btn-hapus-foto{opacity:0;transition:opacity .15s ease}.upload-slot:hover .btn-hapus-foto{opacity:1}</style>
 </head>
 
 <body
@@ -386,12 +387,12 @@
 
                             <!-- Slot Foto Tambahan Lama yang Masih Disimpan -->
                             <template x-for="(item, idx) in existingExtras" :key="item.path">
-                                <div class="upload-slot rounded-xl bg-[#1e2a44] border border-white/15" style="cursor: default;">
+                                <div x-data="{ hover: false }" @mouseenter="hover = true" @mouseleave="hover = false" class="upload-slot rounded-xl bg-[#1e2a44] border border-white/15" style="cursor: default; position: relative;">
                                     <img :src="item.url" style="width: 100%; height: 100%; object-fit: cover;">
                                     <button
                                         type="button"
                                         @click="removeExistingExtra(idx)"
-                                        style="position: absolute; top: 5px; right: 5px; width: 22px; height: 22px; border-radius: 9999px; background: rgba(239,68,68,0.95); color: #fff; font-size: 12px; font-weight: bold; display: flex; align-items: center; justify-content: center;"
+                                        class="btn-hapus-foto" style="position: absolute; top: 5px; right: 5px; width: 22px; height: 22px; border-radius: 9999px; background: rgba(239,68,68,0.95); color: #fff; font-size: 12px; font-weight: bold; display: flex; align-items: center; justify-content: center; z-index: 10;"
                                         title="Hapus foto ini"
                                     >
                                         ✕
@@ -401,10 +402,8 @@
 
                             <!-- Sisa Slot Upload Baru (Total 7 slot tambahan) -->
                             <template x-for="slot in (7 - existingExtras.length)" :key="'new-' + slot">
-                                <label class="upload-slot rounded-xl bg-[#1e2a44] border border-white/15 hover:border-[#f5a844] transition">
-                                    <template x-if="extraPreviews[slot - 1]">
-                                        <img :src="extraPreviews[slot - 1]" style="width: 100%; height: 100%; object-fit: cover;">
-                                    </template>
+                                <label x-data="{ hover: false }" @mouseenter="hover = true" @mouseleave="hover = false" class="upload-slot rounded-xl bg-[#1e2a44] border border-white/15 hover:border-[#f5a844] transition" style="position: relative;">
+                                    <template x-if="extraPreviews[slot - 1]"><div style="width:100%;height:100%;position:relative;"><img :src="extraPreviews[slot - 1]" style="width: 100%; height: 100%; object-fit: cover;"><button type="button" class="btn-hapus-foto" @click.prevent.stop="extraPreviews[slot - 1] = null; $event.target.closest('label').querySelector('input').value = ''" style="position: absolute; top: 5px; right: 5px; width: 22px; height: 22px; border-radius: 9999px; background: rgba(239,68,68,0.95); color: #fff; font-size: 12px; font-weight: bold; display: flex; align-items: center; justify-content: center; z-index: 10;" title="Hapus foto ini">&#10005;</button></div></template>
                                     <template x-if="!extraPreviews[slot - 1]">
                                         <div class="text-center">
                                             <svg class="w-5 h-5 text-white/40 mx-auto" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
