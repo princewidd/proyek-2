@@ -251,7 +251,7 @@
                                     <div class="flex items-center justify-between gap-3 mb-4">
                                         <h2 class="text-base font-semibold">Ulasan Penjual ({{ $sellerReviewCount }})</h2>
                                         <div class="flex items-center gap-1.5 shrink-0">
-                                            <span class="text-[#f5a844] text-sm">★</span>
+                                            <span class="text-[#f5a844] text-sm">?</span>
                                             <span class="text-sm sm:text-base font-semibold">{{ number_format($sellerRatingAverage, 1) }}/5</span>
                                         </div>
                                     </div>
@@ -268,7 +268,7 @@
                                                     <div class="min-w-0 flex-1">
                                                         <div class="flex flex-wrap items-center gap-2">
                                                             <span class="text-sm font-semibold text-white">{{ $review->user?->name ?? 'Pembeli' }}</span>
-                                                            <span class="text-xs text-[#f5a844] tracking-wide">{{ str_repeat('★', $review->rating) }}{{ str_repeat('☆', 5 - $review->rating) }}</span>
+                                                            <span class="text-xs text-[#f5a844] tracking-wide">{{ str_repeat('?', $review->rating) }}{{ str_repeat('?', 5 - $review->rating) }}</span>
                                                             <span class="text-[11px] text-white/50">{{ $review->created_at?->format('d M Y') }}</span>
                                                         </div>
                                                         <p class="text-[11px] text-[#f5a844]/90 mt-0.5 truncate">{{ $review->item_title }}</p>

@@ -365,7 +365,7 @@
                                     </p>
                                     <p class="text-xs text-white/60 truncate mt-0.5">
                                         Accounts / {{ $listing->game }}
-                                        {{ $listing->server ? 'â€¢ ' . $listing->server : '' }}
+                                        {{ $listing->server ? '• ' . $listing->server : '' }}
                                     </p>
                                     <p class="text-xs text-white/50 mt-1">
                                         {{ $listing->created_at->translatedFormat('d F Y') }}
@@ -733,7 +733,7 @@
                     <div class="bg-[#1e2a44] text-white rounded-2xl shadow-xl w-full max-w-md p-5 border border-white/15" style="max-height: 90vh; overflow-y: auto;">
                         <div class="flex items-center justify-between pb-3 border-b border-white/15">
                             <h3 class="text-base font-bold text-[#f5a844]">Detail Transaksi</h3>
-                            <button type="button" @click="selectedOrder = null" class="text-white/60 hover:text-white text-lg">âœ•</button>
+                            <button type="button" @click="selectedOrder = null" class="text-white/60 hover:text-white text-lg">?</button>
                         </div>
 
                         <template x-if="selectedOrder">
@@ -970,10 +970,10 @@
                                                 {{ $review->user?->name ?? 'Pembeli' }}
                                             </span>
                                             <span class="text-xs text-[#f5a844] tracking-wider">
-                                                {{ str_repeat('â˜…', $review->rating) }}{{ str_repeat('â˜†', 5 - $review->rating) }}
+                                                {{ str_repeat('?', $review->rating) }}{{ str_repeat('?', 5 - $review->rating) }}
                                             </span>
                                             <span class="text-[11px] text-white/50">
-                                                ï¿½ {{ $review->created_at?->format('d F Y, H:i') }}
+                                                ? {{ $review->created_at?->format('d F Y, H:i') }}
                                             </span>
                                         </div>
 
