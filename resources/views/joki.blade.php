@@ -159,10 +159,20 @@
                 <!-- DETAIL SERVICE -->
                 <section class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,480px)] gap-6 lg:gap-10 items-start pb-10">
 
-                    <!-- KIRI: GAMBAR GAME -->
+                    <!-- KIRI: GAMBAR GAME & DESKRIPSI -->
+                    <div class="space-y-4">
                     <div class="rounded-lg overflow-hidden bg-[#172038] aspect-[667/366]">
                         <img src="{{ $game['gambar_url'] }}" alt="{{ $game['name'] }}" class="w-full h-full object-cover">
                     </div>
+
+                    @if ($selectedPaket->deskripsi)
+                        <div class="bg-[#1e2a44] text-white rounded-lg p-6 sm:p-8">
+                            <h2 class="text-base sm:text-lg font-semibold mb-2">Deskripsi</h2>
+                            <p class="text-sm text-white/80 leading-relaxed whitespace-pre-line">{{ $selectedPaket->deskripsi }}</p>
+                        </div>
+                    @endif
+
+                                        </div>
 
                     <!-- KANAN: IDENTITAS TOKO + CARD NAVY SIMPEL -->
                     <div class="space-y-4">
@@ -173,56 +183,6 @@
                                 <h1 class="text-xl sm:text-2xl font-semibold leading-snug">
                                     {{ $selectedPaket->nama_paket }}
                                 </h1>
-                            
-                                @if ($selectedPaket->deskripsi)
-                                    <p class="text-sm text-white/75 leading-relaxed mt-2">
-                                        {{ $selectedPaket->deskripsi }}
-                                    </p>
-                                @endif
-
-                                <div class="mt-6 pt-5 border-t border-white/15" x-data="{ showAllReviews: false }">
-                                    <div class="flex items-center justify-between gap-3 mb-4">
-                                        <h2 class="text-base font-semibold">Ulasan Penjual ({{ $sellerReviewCount }})</h2>
-                                        <div class="flex items-center gap-1.5 shrink-0">
-                                            <span class="text-[#f5a844] text-sm">★</span>
-                                            <span class="text-sm sm:text-base font-semibold">{{ number_format($sellerRatingAverage, 1) }}/5</span>
-                                        </div>
-                                    </div>
-
-                                    @if ($sellerReviews->isEmpty())
-                                        <p class="text-sm text-white/60">Belum ada ulasan.</p>
-                                    @else
-                                        <div class="space-y-4">
-                                            @foreach ($sellerReviews as $index => $review)
-                                                <div class="flex items-start gap-3" x-show="showAllReviews || {{ $index }} < 5" x-cloak>
-                                                    <div class="w-9 h-9 rounded-full bg-[#f5a844] text-[#1e2a44] font-bold text-xs flex items-center justify-center shrink-0 uppercase">
-                                                        {{ substr($review->user?->name ?? 'P', 0, 1) }}
-                                                    </div>
-                                                    <div class="min-w-0 flex-1">
-                                                        <div class="flex flex-wrap items-center gap-2">
-                                                            <span class="text-sm font-semibold text-white">{{ $review->user?->name ?? 'Pembeli' }}</span>
-                                                            <span class="text-xs text-[#f5a844] tracking-wide">{{ str_repeat('★', $review->rating) }}{{ str_repeat('☆', 5 - $review->rating) }}</span>
-                                                            <span class="text-[11px] text-white/50">{{ $review->created_at?->format('d M Y') }}</span>
-                                                        </div>
-                                                        <p class="text-[11px] text-[#f5a844]/90 mt-0.5 truncate">{{ $review->item_title }}</p>
-                                                        @if ($review->komentar)
-                                                            <p class="text-xs sm:text-sm text-white/80 leading-relaxed mt-1">{{ $review->komentar }}</p>
-                                                        @endif
-                                                    </div>
-                                                </div>
-                                            @endforeach
-                                        </div>
-
-                                        @if ($sellerReviewCount > 5)
-                                            <button type="button"
-                                                    @click="showAllReviews = !showAllReviews"
-                                                    class="mt-4 text-xs sm:text-sm font-semibold text-[#f5a844] hover:text-[#ffbe63] transition">
-                                                <span x-show="!showAllReviews">Tampilkan lebih banyak</span>
-                                                <span x-show="showAllReviews" x-cloak>Tampilkan lebih sedikit</span>
-                                            </button>
-                                        @endif
-                                    @endif
-                                </div>
                                 
                                 <!-- HARGA (KIRI) & QUANTITY (KANAN) -->
                                 <div class="mt-5 flex flex-wrap items-end justify-between gap-4">
@@ -286,10 +246,52 @@
                                 @endguest
                             </div>
                         </div>
-                    </div>
-                </div>
 
-            </section>
+                        <div class="bg-[#1e2a44] text-white rounded-lg p-6 sm:p-8" x-data="{ showAllReviews: false }">
+                                    <div class="flex items-center justify-between gap-3 mb-4">
+                                        <h2 class="text-base font-semibold">Ulasan Penjual ({{ $sellerReviewCount }})</h2>
+                                        <div class="flex items-center gap-1.5 shrink-0">
+                                            <span class="text-[#f5a844] text-sm">★</span>
+                                            <span class="text-sm sm:text-base font-semibold">{{ number_format($sellerRatingAverage, 1) }}/5</span>
+                                        </div>
+                                    </div>
+
+                                    @if ($sellerReviews->isEmpty())
+                                        <p class="text-sm text-white/60">Belum ada ulasan.</p>
+                                    @else
+                                        <div class="space-y-4">
+                                            @foreach ($sellerReviews as $index => $review)
+                                                <div class="flex items-start gap-3" x-show="showAllReviews || {{ $index }} < 5" x-cloak>
+                                                    <div class="w-9 h-9 rounded-full bg-[#f5a844] text-[#1e2a44] font-bold text-xs flex items-center justify-center shrink-0 uppercase">
+                                                        {{ substr($review->user?->name ?? 'P', 0, 1) }}
+                                                    </div>
+                                                    <div class="min-w-0 flex-1">
+                                                        <div class="flex flex-wrap items-center gap-2">
+                                                            <span class="text-sm font-semibold text-white">{{ $review->user?->name ?? 'Pembeli' }}</span>
+                                                            <span class="text-xs text-[#f5a844] tracking-wide">{{ str_repeat('★', $review->rating) }}{{ str_repeat('☆', 5 - $review->rating) }}</span>
+                                                            <span class="text-[11px] text-white/50">{{ $review->created_at?->format('d M Y') }}</span>
+                                                        </div>
+                                                        <p class="text-[11px] text-[#f5a844]/90 mt-0.5 truncate">{{ $review->item_title }}</p>
+                                                        @if ($review->komentar)
+                                                            <p class="text-xs sm:text-sm text-white/80 leading-relaxed mt-1">{{ $review->komentar }}</p>
+                                                        @endif
+                                                    </div>
+                                                </div>
+                                            @endforeach
+                                        </div>
+
+                                        @if ($sellerReviewCount > 5)
+                                            <button type="button"
+                                                    @click="showAllReviews = !showAllReviews"
+                                                    class="mt-4 text-xs sm:text-sm font-semibold text-[#f5a844] hover:text-[#ffbe63] transition">
+                                                <span x-show="!showAllReviews">Tampilkan lebih banyak</span>
+                                                <span x-show="showAllReviews" x-cloak>Tampilkan lebih sedikit</span>
+                                            </button>
+                                        @endif
+                                    @endif
+                                </div>
+                    </div>
+                </section>
             @else
                 <div class="rounded-lg border border-dashed border-gray-300 p-12 text-center text-sm text-gray-500">
                     Belum ada paket joki tersedia.
