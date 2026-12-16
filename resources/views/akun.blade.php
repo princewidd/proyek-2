@@ -299,70 +299,76 @@
     @if ($akunGame->status === 'tersedia')
     <!-- MODAL PEMBAYARAN -->
     <div x-show="pay" x-cloak class="fixed inset-0 z-50 grid place-items-center p-4" role="dialog" aria-modal="true">
-        <div class="absolute inset-0 bg-black/50" @click="pay = false"></div>
+        <div class="fixed inset-0 bg-black/60 backdrop-blur-sm" x-transition.opacity @click="pay = false"></div>
 
         <form method="POST" action="{{ route('beli.akun.store', $akunGame) }}"
               x-show="pay" x-transition.scale.origin.center.duration.200ms
-              class="relative w-full max-w-2xl max-h-[calc(100vh-32px)] overflow-auto bg-[#1e2a44] text-white border border-white rounded-lg">
+              class="relative w-full max-w-lg max-h-[calc(100vh-32px)] overflow-y-auto bg-[#1e2a44] text-white border border-white/15 rounded-2xl shadow-2xl">
 
             @csrf
             <!-- HEADER -->
-            <header class="flex items-center gap-4 px-5 sm:px-7 py-4 border-b-[3px] border-white">
-                <img src="{{ asset('img/beranda/zeroshop-white-49a3bd4-1.png') }}" alt="ZeroShop" class="w-11 h-11 rounded-lg object-cover shrink-0">
-                <h2 class="text-xl sm:text-2xl font-medium">ZeroShop</h2>
-                <button type="button" @click="pay = false" aria-label="Tutup" class="ml-auto w-10 h-10 text-3xl leading-none rounded-md hover:bg-white/10 transition">&times;</button>
+            <header class="flex items-center justify-between px-5 sm:px-6 py-4 border-b border-white/10 sticky top-0 bg-[#1e2a44]/95 backdrop-blur z-10">
+                <div class="flex items-center gap-3">
+                    <img src="{{ asset('img/beranda/zeroshop-white-49a3bd4-1.png') }}" alt="ZeroShop" class="w-9 h-9 rounded-lg object-cover shrink-0">
+                    <div>
+                        <h2 class="text-base sm:text-lg font-bold leading-tight">Checkout Pembayaran</h2>
+                        <p class="text-xs text-white/60">ZERO SHOP Official</p>
+                    </div>
+                </div>
+                <button type="button" @click="pay = false" aria-label="Tutup" class="w-8 h-8 grid place-items-center rounded-lg text-white/70 hover:text-white hover:bg-white/10 transition text-xl leading-none">&times;</button>
             </header>
 
             <!-- BODY -->
-            <div class="px-5 sm:px-9 py-5 space-y-4">
+            <div class="p-5 sm:p-6 space-y-5">
                 <!-- PRODUK -->
-                <div class="flex flex-col sm:flex-row items-start gap-4 sm:gap-7 border border-white rounded-xl p-4">
-                    <div class="w-full sm:w-48 h-28 shrink-0 rounded bg-[#172038] overflow-hidden">
+                <div class="flex items-center gap-4 bg-white/5 border border-white/10 rounded-xl p-3.5">
+                    <div class="w-24 sm:w-28 h-16 sm:h-20 shrink-0 rounded-lg bg-[#172038] overflow-hidden">
                         @if ($akunGame->gambar_url)
                             <img src="{{ $akunGame->gambar_url }}" alt="" class="w-full h-full object-cover">
                         @endif
                     </div>
                     <div class="flex-1 min-w-0">
-                        <p class="mt-1 text-base sm:text-xl font-medium leading-snug">{{ $akunGame->judul }}</p>
-                        <p class="mt-3 text-base sm:text-xl font-medium">Rp {{ number_format($akunGame->harga, 0, ',', '.') }}</p>
+                        <span class="inline-block text-[11px] font-medium px-2.5 py-0.5 rounded bg-white/10 text-white/75 mb-2">Akun Game</span>
+                        <p class="text-sm sm:text-base font-semibold leading-snug line-clamp-2">{{ $akunGame->judul }}</p>
+                        <p class="mt-2 text-sm sm:text-base font-bold text-[#f5a844]">Rp {{ number_format($akunGame->harga, 0, ',', '.') }}</p>
                     </div>
                 </div>
 
                 <!-- RINGKASAN -->
-                <section class="border border-white rounded-xl px-5 sm:px-8 py-2">
-                    <h3 class="text-lg sm:text-xl font-medium">Order Summary</h3>
-                    <dl class="mt-1">
-                        <div class="flex justify-between items-center py-2.5 text-base sm:text-xl">
-                            <dt class="text-[#9aa1b2]">Item price</dt>
+                <section class="bg-white/5 border border-white/10 rounded-xl p-4 sm:p-5">
+                    <h3 class="text-xs font-semibold uppercase tracking-wider text-white/60 mb-3">Order Summary</h3>
+                    <dl class="divide-y divide-white/10 text-sm">
+                        <div class="flex justify-between items-center py-3">
+                            <dt class="text-white/70">Item price</dt>
                             <dd class="font-medium">Rp {{ number_format($akunGame->harga, 0, ',', '.') }}</dd>
                         </div>
-                        <div class="flex justify-between items-center py-2.5 text-base sm:text-xl border-t border-white/45">
-                            <dt class="text-[#9aa1b2]">Discount</dt>
-                            <dd class="font-medium">Rp 0</dd>
+                        <div class="flex justify-between items-center py-3">
+                            <dt class="text-white/70">Discount</dt>
+                            <dd class="font-medium text-emerald-400">Rp 0</dd>
                         </div>
-                        <div class="flex justify-between items-center py-2.5 text-base sm:text-xl border-t border-white/45">
-                            <dt class="text-[#9aa1b2]">Subtotal</dt>
-                            <dd class="font-medium text-[#f5a742]">Rp {{ number_format($akunGame->harga, 0, ',', '.') }}</dd>
+                        <div class="flex justify-between items-center pt-4 text-base font-bold">
+                            <dt>Total Pembayaran</dt>
+                            <dd class="text-[#f5a844]">Rp {{ number_format($akunGame->harga, 0, ',', '.') }}</dd>
                         </div>
                     </dl>
                 </section>
 
                 <!-- METODE BAYAR -->
-                <fieldset class="pl-1">
-                    <legend class="text-lg sm:text-xl font-medium">Payment Method</legend>
-                    <div class="flex flex-wrap gap-3 sm:gap-6 mt-4">
-                        <label class="relative flex items-center justify-center gap-5 sm:gap-8 w-full sm:w-56 h-12 border border-white rounded-md text-lg sm:text-xl font-medium cursor-pointer transition has-[:checked]:bg-white has-[:checked]:text-[#1e2a44] has-[:checked]:shadow-lg">
-                            <input type="radio" name="metode" value="qris" class="absolute opacity-0 pointer-events-none" required>
-                            <svg class="w-7 h-7" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+                <fieldset>
+                    <legend class="text-xs font-semibold uppercase tracking-wider text-white/60 mb-3">Payment Method</legend>
+                    <div class="grid grid-cols-2 gap-3">
+                        <label class="relative flex items-center justify-center gap-2.5 h-11 px-3 bg-white/5 border border-white/15 rounded-xl text-sm font-semibold cursor-pointer transition hover:bg-white/10 has-[:checked]:bg-white has-[:checked]:text-[#1e2a44] has-[:checked]:border-white has-[:checked]:shadow-md">
+                            <input type="radio" name="metode" value="qris" class="sr-only" required>
+                            <svg class="w-5 h-5 shrink-0" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
                                 <path d="M3 10V4h6M23 4h6v6M29 22v6h-6M9 28H3v-6"/>
                                 <rect x="9" y="9" width="5" height="5"/><rect x="18" y="9" width="5" height="5"/>
                                 <rect x="9" y="18" width="5" height="5"/><path d="M18 18h5v5"/>
                             </svg>
                             <span>QRIS</span>
                         </label>
-                        <label class="relative flex items-center justify-center gap-5 sm:gap-8 w-full sm:w-56 h-12 border border-white rounded-md text-lg sm:text-xl font-medium cursor-pointer transition has-[:checked]:bg-white has-[:checked]:text-[#1e2a44] has-[:checked]:shadow-lg">
-                            <input type="radio" name="metode" value="bank" class="absolute opacity-0 pointer-events-none" checked>
-                            <svg class="w-7 h-7" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true">
+                        <label class="relative flex items-center justify-center gap-2.5 h-11 px-3 bg-white/5 border border-white/15 rounded-xl text-sm font-semibold cursor-pointer transition hover:bg-white/10 has-[:checked]:bg-white has-[:checked]:text-[#1e2a44] has-[:checked]:border-white has-[:checked]:shadow-md">
+                            <input type="radio" name="metode" value="bank" class="sr-only" checked>
+                            <svg class="w-5 h-5 shrink-0" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true">
                                 <path d="M16 3 3 10v3h26v-3zM6 15h4v9H6zM14 15h4v9h-4zM22 15h4v9h-4zM3 26h26v3H3z"/>
                             </svg>
                             <span>Bank Transfer</span>
@@ -371,7 +377,9 @@
                 </fieldset>
 
                 <!-- PAY NOW -->
-                <button type="submit" class="block w-full h-12 sm:h-13 mt-2 bg-white text-[#1e2a44] text-xl sm:text-2xl font-bold rounded-full hover:bg-gray-200 transition">Pay Now</button>
+                <button type="submit" class="w-full h-11 mt-2 bg-white text-[#1e2a44] text-sm sm:text-base font-bold rounded-xl hover:bg-gray-100 active:scale-[0.99] transition shadow-lg">
+                    Pay Now
+                </button>
             </div>
         </form>
     </div>
