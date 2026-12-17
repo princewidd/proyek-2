@@ -76,7 +76,7 @@
                     </template>
 
                     <template x-for="msg in messages" :key="msg.id">
-                        <div class="group flex items-end gap-1.5" :class="msg.mine ? 'justify-end' : 'justify-start flex-row-reverse'">
+                        <div class="group flex items-end gap-1.5" :class="msg.mine ? 'justify-end' : 'justify-start'">
                             <button type="button" x-show="msg.mine" @click="deleteMessage(msg.id)" class="opacity-0 group-hover:opacity-100 focus:opacity-100 p-1 rounded-md text-white/40 hover:text-rose-400 transition" title="Hapus pesan"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M9 7V4a1 1 0 011-1h4a1 1 0 011 1v3M4 7h16"/></svg></button>
                             <div class="max-w-[75%] rounded-2xl px-3.5 py-2 shadow-sm"
                                 :class="msg.mine ? 'bg-[#f5a844] text-[#1e2a44] rounded-br-md' : 'bg-white/10 text-white rounded-bl-md'">
