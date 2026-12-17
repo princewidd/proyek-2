@@ -135,4 +135,32 @@ class ChatController extends Controller
             ],
         ]);
     }
+
+    public function destroyMessage(Request $request, DetailChat $detailChat): JsonResponse
+    {
+        $user = $request->user();
+        $chat = $detailChat->chat;
+
+        abort_if(! $chat || $chat->pelanggan_id !== $user->id || $detailChat->pengirim_id !== $user->id, 403);
+
+        $detailChat->delete();
+
+        $latest = $chat->detailChats()->latest('id')->first();
+        $chat->update(['last_message_at' => $latest?->created_at]);
+
+        return response()->json(['deleted' => true]);
+    }
+
+    public function clear(Request $request): JsonResponse
+    {
+        $user = $request->user();
+        $chat = $user->chats()->latest()->first();
+
+        if ($chat) {
+            $chat->detailChats()->delete();
+            $chat->update(['last_message_at' => null]);
+        }
+
+        return response()->json(['cleared' => true]);
+    }
 }

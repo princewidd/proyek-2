@@ -67,6 +67,12 @@ Route::middleware('auth')->group(function () {
 
         Route::post('/chat/messages', [ChatController::class, 'send'])
             ->name('chat.send');
+
+        Route::delete('/chat/messages/{detailChat}', [ChatController::class, 'destroyMessage'])
+            ->name('chat.messages.destroy');
+
+        Route::delete('/chat/clear', [ChatController::class, 'clear'])
+            ->name('chat.clear');
     });
 });
 
@@ -133,6 +139,15 @@ Route::middleware(['auth', 'verified', 'admin'])->group(function () {
 
     Route::post('/admin/chat/{chat}/messages', [ChatAdminController::class, 'send'])
         ->name('admin.chat.send');
+
+    Route::delete('/admin/chat/{chat}', [ChatAdminController::class, 'destroy'])
+        ->name('admin.chat.destroy');
+
+    Route::delete('/admin/chat/{chat}/messages/{detailChat}', [ChatAdminController::class, 'destroyMessage'])
+        ->name('admin.chat.messages.destroy');
+
+    Route::delete('/admin/chat/{chat}/clear', [ChatAdminController::class, 'clear'])
+        ->name('admin.chat.clear');
 });
 
 // WEBHOOK MIDTRANS

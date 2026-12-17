@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Chat;
 use App\Models\DetailChat;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -136,5 +137,42 @@ class ChatAdminController extends Controller
                 'waktu' => $pesan->created_at->format('d M Y, H:i'),
             ],
         ]);
+    }
+
+    public function destroy(Request $request, Chat $chat): RedirectResponse
+    {
+        abort_if($chat->pelanggan->isAdmin(), 403);
+        abort_if($chat->admin_id !== $request->user()->id && $chat->admin_id !== null, 403);
+
+        $chat->detailChats()->delete();
+        $chat->delete();
+
+        return redirect()->route('admin.chat')->with('status', 'Chat berhasil dihapus.');
+    }
+
+    public function destroyMessage(Request $request, Chat $chat, DetailChat $detailChat): JsonResponse
+    {
+        abort_if($chat->pelanggan->isAdmin(), 403);
+        abort_if($chat->admin_id !== $request->user()->id && $chat->admin_id !== null, 403);
+        abort_if($detailChat->chat_id !== $chat->id, 404);
+        abort_if($detailChat->pengirim_id !== $request->user()->id, 403);
+
+        $detailChat->delete();
+
+        $latest = $chat->detailChats()->latest('id')->first();
+        $chat->update(['last_message_at' => $latest?->created_at]);
+
+        return response()->json(['deleted' => true]);
+    }
+
+    public function clear(Request $request, Chat $chat): JsonResponse
+    {
+        abort_if($chat->pelanggan->isAdmin(), 403);
+        abort_if($chat->admin_id !== $request->user()->id && $chat->admin_id !== null, 403);
+
+        $chat->detailChats()->delete();
+        $chat->update(['last_message_at' => null]);
+
+        return response()->json(['cleared' => true]);
     }
 }
