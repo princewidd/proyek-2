@@ -35,13 +35,7 @@
 
             <div class="flex-1"></div>
 
-            <a href="{{ route('profile.edit') }}" class="text-white/80 hover:text-white p-1">
-                <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                    <circle cx="12" cy="12" r="10" />
-                    <circle cx="12" cy="9" r="3.2" />
-                    <path d="M5.5 19.5c1.2-3 3.6-4.5 6.5-4.5s5.3 1.5 6.5 4.5" />
-                </svg>
-            </a>
+            <x-user-menu icon-class="w-6 h-6" :show-profile="true" />
         </div>
     </header>
 

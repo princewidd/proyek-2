@@ -21,6 +21,7 @@
             <div class="flex items-center gap-5 text-sm">
                 <a href="{{ route('beranda') }}" class="text-slate-300 hover:text-white transition">Beranda</a>
                 <a href="{{ route('profile.edit') }}" class="text-slate-300 hover:text-white transition">Edit Profil</a>
+                <x-user-menu icon-class="w-6 h-6" />
             </div>
         </div>
     </nav>

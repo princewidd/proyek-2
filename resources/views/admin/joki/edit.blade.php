@@ -7,6 +7,7 @@
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=figtree:400,500,600,700&display=swap" rel="stylesheet" />
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <style>[x-cloak] { display: none !important; }</style>
 </head>
 <body class="font-sans bg-white text-gray-900 antialiased min-h-full flex flex-col">
     <header class="bg-[#1e2a44] sticky top-0 z-30 shadow-sm">
@@ -15,6 +16,8 @@
                 <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 19l-7-7 7-7"/></svg>
             </a>
             <span class="text-white font-bold text-lg tracking-wide">Edit Paket Joki</span>
+            <div class="flex-1"></div>
+            <x-user-menu icon-class="w-6 h-6" />
         </div>
     </header>
 

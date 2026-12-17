@@ -72,9 +72,12 @@
 
             <h1 class="text-white font-bold text-base sm:text-lg tracking-wide">Edit Listing</h1>
 
-            <a href="{{ route('beranda') }}" class="flex items-center shrink-0">
-                <img src="{{ asset('img/logoLR.png') }}" alt="Logo" class="h-8 w-8 rounded-full object-cover ring-1 ring-[#f5a844]/60">
-            </a>
+            <div class="flex items-center gap-2 shrink-0">
+                <a href="{{ route('beranda') }}" class="flex items-center shrink-0">
+                    <img src="{{ asset('img/logoLR.png') }}" alt="Logo" class="h-8 w-8 rounded-full object-cover ring-1 ring-[#f5a844]/60">
+                </a>
+                <x-user-menu icon-class="w-6 h-6" />
+            </div>
         </div>
     </header>
 

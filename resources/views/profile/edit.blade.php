@@ -7,6 +7,7 @@
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=figtree:400,500,600,700&display=swap" rel="stylesheet" />
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <style>[x-cloak] { display: none !important; }</style>
 </head>
 <body class="font-sans bg-gray-100 text-gray-900 antialiased min-h-full flex flex-col">
 
@@ -25,6 +26,7 @@
                        class="text-white/80 hover:text-white transition">
                         Dashboard
                     </a>
+                    <x-user-menu icon-class="w-6 h-6" />
                 </div>
             </div>
         </div>

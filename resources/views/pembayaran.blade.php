@@ -21,7 +21,10 @@
                     <img src="{{ asset('img/beranda/zeroshop-white-49a3bd4-1.png') }}" alt="ZERO SHOP" class="h-9 w-9 rounded object-cover">
                     <span class="text-white font-bold text-lg tracking-wide">ZERO SHOP</span>
                 </a>
-                <a href="{{ auth()->user()->role === 'admin' ? route('dashboard') : route('customer.dashboard') }}" class="text-sm text-white/90 hover:text-white">Pesanan Saya</a>
+                <div class="flex items-center gap-3">
+                    <a href="{{ auth()->user()->role === 'admin' ? route('dashboard') : route('customer.dashboard') }}" class="text-sm text-white/90 hover:text-white">Pesanan Saya</a>
+                    <x-user-menu icon-class="w-6 h-6" />
+                </div>
             </div>
         </div>
     </header>

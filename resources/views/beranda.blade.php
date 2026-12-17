@@ -7,6 +7,7 @@
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=figtree:400,500,600,700&display=swap" rel="stylesheet" />
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <style>[x-cloak] { display: none !important; }</style>
 </head>
 <body class="font-sans bg-gray-100 text-gray-900 antialiased h-full flex flex-col">
 
@@ -106,51 +107,7 @@
                         </a>
                     @endif
 
-                    @auth
-                        <div class="relative" x-data="{ openProfile: false }" @click.outside="openProfile = false">
-                            <button type="button" @click="openProfile = !openProfile" class="flex items-center text-white/90 hover:text-white focus:outline-none p-1" title="Menu Akun">
-                                <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                                    <circle cx="12" cy="12" r="10"/><circle cx="12" cy="9" r="3.2"/><path d="M5.5 19.5c1.2-3 3.6-4.5 6.5-4.5s5.3 1.5 6.5 4.5"/>
-                                </svg>
-                            </button>
-
-                            <div x-show="openProfile"
-                                 x-transition
-                                 x-cloak
-                                 class="absolute right-0 mt-2 w-48 rounded-xl bg-[#1e2a44] shadow-xl border border-white/15 py-1.5 z-50">
-                                <div class="px-4 py-2 border-b border-white/10">
-                                    <p class="text-xs font-bold text-white truncate">{{ auth()->user()->name }}</p>
-                                    <p class="text-[11px] text-white/60 truncate">{{ auth()->user()->email }}</p>
-                                </div>
-
-                                <a href="{{ auth()->user()->role === 'admin' ? route('dashboard') : route('customer.dashboard') }}"
-                                   class="flex items-center gap-2.5 px-4 py-2.5 text-sm font-medium text-white hover:bg-white/10 transition">
-                                    <svg class="w-4 h-4 text-white/80" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                        <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/>
-                                    </svg>
-                                    <span>Dashboard</span>
-                                </a>
-
-                                <form method="POST" action="{{ route('logout') }}">
-                                    @csrf
-                                    <button type="submit"
-                                            style="color: #f87171;"
-                                            class="w-full flex items-center gap-2.5 px-4 py-2.5 text-sm font-semibold hover:bg-red-500/15 transition text-left">
-                                        <svg style="color: #f87171;" class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a2 2 0 01-2 2H6a2 2 0 01-2-2V7a2 2 0 012-2h5a2 2 0 012 2v1"/>
-                                        </svg>
-                                        <span style="color: #f87171;">Logout</span>
-                                    </button>
-                                </form>
-                            </div>
-                        </div>
-                    @else
-                        <a href="{{ route('login') }}" class="text-white/90 hover:text-white p-1" title="Masuk">
-                            <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                                <circle cx="12" cy="12" r="10"/><circle cx="12" cy="9" r="3.2"/><path d="M5.5 19.5c1.2-3 3.6-4.5 6.5-4.5s5.3 1.5 6.5 4.5"/>
-                            </svg>
-                        </a>
-                    @endauth
+                    <x-user-menu />
                 </div>
             </div>
 
