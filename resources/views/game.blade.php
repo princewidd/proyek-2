@@ -220,10 +220,8 @@
                         @foreach ($kategorijoki as $key => $label)
                             <button type="button" @click.prevent="cat = '{{ $key }}'"
                                     class="group rounded-lg overflow-hidden bg-[#1e2a44] shadow hover:shadow-lg transition duration-200 flex flex-col text-left">
-                                <div class="aspect-video bg-[#2a3a5c] flex items-center justify-center">
-                                    <svg class="w-8 h-8 text-white/50 group-hover:text-[#f5a844] group-hover:scale-110 transition duration-200" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
-                                        <path d="M6 12h4m-2-2v4m7.5-1.5h.01M18 10.5h.01"/><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.4-.016.4-.016.122-.01.247-.016.37-.006.185-.006.367-.016.554-.006.174-.016.35-.016.524v2.526a4 4 0 0 0 1.284 2.936A4 4 0 0 0 7.08 19h9.84a4 4 0 0 0 3.98-3.59l.01-.455c.007-.062.013-.126.017-.19.016-.125.01-.25.016-.374.005-.184.005-.366.015-.553.006-.174.016-.35.016-.524V11.3a4 4 0 0 0-1.285-2.936A4 4 0 0 0 16.92 5Z"/>
-                                    </svg>
+                                <div class="aspect-video overflow-hidden bg-[#2a3a5c]">
+                                    <img src="{{ asset('img/kategori-joki/' . $key . '.jpeg') }}" alt="{{ $label }}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
                                 </div>
                                 <div class="px-2 py-2">
                                     <span class="text-white text-xs sm:text-sm font-medium">{{ $label }}</span>

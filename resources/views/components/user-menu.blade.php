@@ -1,7 +1,11 @@
 @props(['iconClass' => 'w-7 h-7', 'showProfile' => false])
 
 @auth
-    @php($user = auth()->user())
+    @php
+        $user = auth()->user();
+        $dashboardRouteName = $user->role === 'admin' ? 'dashboard' : 'customer.dashboard';
+        $onDashboard = request()->routeIs($dashboardRouteName);
+    @endphp
 
     <div class="relative shrink-0" x-data="{ openUserMenu: false }" @click.outside="openUserMenu = false">
         <button type="button"
@@ -23,13 +27,23 @@
                 <p class="text-[11px] text-white/60 truncate">{{ $user->email }}</p>
             </div>
 
-            <a href="{{ $user->role === 'admin' ? route('dashboard') : route('customer.dashboard') }}"
-               class="flex items-center gap-2.5 px-4 py-2.5 text-sm font-medium text-white hover:bg-white/10 transition">
-                <svg class="w-4 h-4 text-white/80" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/>
-                </svg>
-                <span>Dashboard</span>
-            </a>
+            @if ($onDashboard)
+                <a href="{{ route('beranda') }}"
+                   class="flex items-center gap-2.5 px-4 py-2.5 text-sm font-medium text-white hover:bg-white/10 transition">
+                    <svg class="w-4 h-4 text-white/80" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5M5.25 9.75V21h13.5V9.75"/>
+                    </svg>
+                    <span>Beranda</span>
+                </a>
+            @else
+                <a href="{{ $user->role === 'admin' ? route('dashboard') : route('customer.dashboard') }}"
+                   class="flex items-center gap-2.5 px-4 py-2.5 text-sm font-medium text-white hover:bg-white/10 transition">
+                    <svg class="w-4 h-4 text-white/80" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/>
+                    </svg>
+                    <span>Dashboard</span>
+                </a>
+            @endif
 
             @if ($showProfile)
                 <a href="{{ route('profile.edit') }}"
