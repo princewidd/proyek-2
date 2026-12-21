@@ -20,10 +20,13 @@
                     <span class="text-white font-bold text-lg tracking-wide">ZERO SHOP</span>
                 </a>
 
-                <div class="flex items-center gap-5 text-sm font-medium">
-                    <a href="{{ route('beranda') }}" class="text-white/80 hover:text-white transition">Beranda</a>
+                <div class="flex items-center gap-3 text-xs font-semibold">
+                    <a href="{{ route('beranda') }}"
+                       class="inline-flex items-center justify-center px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition">
+                        Beranda
+                    </a>
                     <a href="{{ auth()->user()->role === 'admin' ? route('dashboard') : route('customer.dashboard') }}"
-                       class="text-white/80 hover:text-white transition">
+                       class="inline-flex items-center justify-center px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition">
                         Dashboard
                     </a>
                     <x-user-menu icon-class="w-6 h-6" />
