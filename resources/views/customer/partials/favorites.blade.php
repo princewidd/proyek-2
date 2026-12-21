@@ -3,18 +3,24 @@
         <div class="bg-[#1e2a44] text-white rounded-xl overflow-hidden shadow flex flex-col justify-between">
             <div class="p-4 space-y-2">
                 <span class="text-xs px-2.5 py-0.5 rounded bg-slate-700 text-slate-300">
-                    {{ $fav->kategori ?? 'Akun Game' }}
+                    {{ $fav['kategori'] }}
                 </span>
-                <h4 class="font-bold text-base line-clamp-2">{{ $fav->judul ?? $fav->nama_item ?? 'Item Favorit' }}</h4>
+                <h4 class="font-bold text-base line-clamp-2">{{ $fav['judul'] }}</h4>
                 <p class="text-sm text-yellow-400 font-bold">
-                    Rp {{ number_format($fav->harga ?? 0, 0, ',', '.') }}
+                    Rp {{ number_format($fav['harga'], 0, ',', '.') }}
                 </p>
             </div>
 
             <div class="px-4 py-3 bg-slate-900/50 flex items-center justify-between gap-2">
-                <a href="#" class="text-xs font-bold text-white hover:text-yellow-400 transition">
+                <a href="{{ $fav['url'] }}" class="text-xs font-bold text-white hover:text-yellow-400 transition">
                     Lihat Produk &rarr;
                 </a>
+                <form method="POST" action="{{ $fav['hapus_url'] }}">
+                    @csrf
+                    <button type="submit" class="text-xs font-bold text-rose-300 hover:text-rose-200 transition">
+                        Hapus
+                    </button>
+                </form>
             </div>
         </div>
     @empty

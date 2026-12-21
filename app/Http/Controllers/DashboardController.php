@@ -3,10 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Models\AkunGame;
+use App\Models\Favorite;
+use App\Models\Game;
 use App\Models\PaketJoki;
 use App\Models\Pembayaran;
 use App\Models\PesananJoki;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
@@ -57,7 +60,40 @@ class DashboardController extends Controller
             ->latest()
             ->get();
 
-        $favorites = [];
+        $favorites = Favorite::with('favoritable')
+            ->where('user_id', $request->user()->id)
+            ->latest()
+            ->get()
+            ->filter(fn (Favorite $favorite): bool => $favorite->favoritable instanceof AkunGame || $favorite->favoritable instanceof PaketJoki)
+            ->values();
+
+        $gameSlugs = Game::whereIn(
+            'name',
+            $favorites->map(fn (Favorite $favorite): string => $favorite->favoritable->game)->unique()->values()->all()
+        )->pluck('slug', 'name');
+
+        $favorites = $favorites->map(function (Favorite $favorite) use ($gameSlugs): array {
+            $item = $favorite->favoritable;
+            $slug = $gameSlugs->get($item->game) ?? Str::slug((string) $item->game);
+
+            if ($item instanceof AkunGame) {
+                return [
+                    'kategori' => 'Akun Game',
+                    'judul' => $item->judul,
+                    'harga' => $item->harga,
+                    'url' => route('game.akun.show', ['slug' => $slug, 'akun' => $item->id]),
+                    'hapus_url' => route('favorites.akun.toggle', $item),
+                ];
+            }
+
+            return [
+                'kategori' => PaketJoki::KATEGORI[$item->kategori] ?? 'Service Piloting',
+                'judul' => $item->nama_paket,
+                'harga' => $item->harga,
+                'url' => route('game.joki.show', ['slug' => $slug, 'kategori' => $item->kategori, 'paket' => $item->id]),
+                'hapus_url' => route('favorites.joki.toggle', $item),
+            ];
+        });
 
         return view('customer.dashboard', compact('purchases', 'favorites'));
     }

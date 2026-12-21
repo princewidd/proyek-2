@@ -9,6 +9,7 @@ use App\Http\Controllers\Admin\PaymentVerificationController;
 use App\Http\Controllers\BeliController;
 use App\Http\Controllers\ChatController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\FavoriteController;
 use App\Http\Controllers\GameController;
 use App\Http\Controllers\MidtransWebhookController;
 use App\Http\Controllers\ProfileController;
@@ -53,6 +54,12 @@ Route::middleware('auth')->group(function () {
 
     Route::post('/pembayaran/{pembayaran}/batal', [BeliController::class, 'batalkan'])
         ->name('pembayaran.batal');
+
+    Route::post('/favorites/akun/{akunGame}', [FavoriteController::class, 'toggleAkun'])
+        ->name('favorites.akun.toggle');
+
+    Route::post('/favorites/joki/{paketJoki}', [FavoriteController::class, 'toggleJoki'])
+        ->name('favorites.joki.toggle');
 
     // CHAT PELANGGAN
     Route::middleware('customer')->group(function () {

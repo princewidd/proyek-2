@@ -22,4 +22,9 @@ class PaketJoki extends Model
     {
         return $this->hasMany(PesananJoki::class);
     }
+
+    public function favorites()
+    {
+        return $this->morphMany(Favorite::class, 'favoritable');
+    }
 }

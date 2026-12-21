@@ -212,6 +212,7 @@
                         </div>
 
                         <div class="flex items-center gap-3 mt-6">
+                            <x-favorite-button :action="route('favorites.akun.toggle', $akunGame)" :active="$isFavorited" variant="action" class="shrink-0 w-12 h-11" />
                             <a href="{{ route('chat', ['pesan' => 'Halo Admin, saya tertarik dengan Akun ' . $game['name'] . ' - ' . $akunGame->judul . ' (Rp ' . number_format($akunGame->harga, 0, ',', '.') . '). Apakah masih tersedia?']) }}"
                                class="shrink-0 w-12 h-11 grid place-items-center rounded-md bg-white text-[#1e2a44] hover:bg-gray-200 transition"
                                title="Chat penjual">

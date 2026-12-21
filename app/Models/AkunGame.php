@@ -86,4 +86,9 @@ class AkunGame extends Model
     {
         return $this->hasMany(TransaksiAkun::class);
     }
+
+    public function favorites()
+    {
+        return $this->morphMany(Favorite::class, 'favoritable');
+    }
 }

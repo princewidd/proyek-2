@@ -220,6 +220,7 @@
                         
                             <!-- TOMBOL CHAT & BELI SEKARANG -->
                             <div class="flex items-center gap-3 mt-6">
+                                <x-favorite-button :action="route('favorites.joki.toggle', $selectedPaket)" :active="in_array($selectedPaket->id, $favoriteJokiIds, true)" variant="action" class="shrink-0 w-12 h-11" />
                                 <a :href="'{{ route('chat') }}?pesan=' + encodeURIComponent('Halo Admin, saya ingin tanya/order Service Piloting {{ $game['name'] }} - Paket {{ $labelKategori ?? 'Service Piloting' }} ({{ $selectedPaket->nama_paket }} x' + (qty || 1) + ' - Rp ' + Number(harga * (qty || 1)).toLocaleString('id-ID') + ').')"
                                    class="shrink-0 w-12 h-11 grid place-items-center rounded-md bg-white text-[#1e2a44] hover:bg-gray-200 transition"
                                    title="Chat penjual">

@@ -188,19 +188,22 @@
 
                 <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
                     @foreach ($akun as $a)
-                        <a href="{{ route('game.akun.show', ['slug' => $slug, 'akun' => $a->id]) }}" class="group rounded-lg overflow-hidden bg-[#1e2a44] shadow hover:shadow-lg transition duration-200 flex flex-col">
-                            <div class="aspect-video overflow-hidden bg-[#2a3a5c]">
-                                @if ($a->gambar_url)
-                                    <img src="{{ $a->gambar_thumb_url }}" alt="{{ $a->judul }}" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
-                                @else
-                                    <div class="w-full h-full flex items-center justify-center text-white/40 text-xs font-semibold">AKUN</div>
-                                @endif
-                            </div>
-                            <div class="p-2 flex flex-col gap-1 flex-1">
-                                <p class="text-white text-[11px] sm:text-xs font-medium line-clamp-2 flex-1">{{ $a->judul }}</p>
-                                <span class="text-white text-xs sm:text-sm font-semibold">Rp {{ number_format($a->harga, 0, ',', '.') }}</span>
-                            </div>
-                        </a>
+                        <div class="relative group rounded-lg overflow-hidden bg-[#1e2a44] shadow hover:shadow-lg transition duration-200 flex flex-col">
+                            <a href="{{ route('game.akun.show', ['slug' => $slug, 'akun' => $a->id]) }}" class="group flex flex-col flex-1">
+                                <div class="aspect-video overflow-hidden bg-[#2a3a5c]">
+                                    @if ($a->gambar_url)
+                                        <img src="{{ $a->gambar_thumb_url }}" alt="{{ $a->judul }}" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                                    @else
+                                        <div class="w-full h-full flex items-center justify-center text-white/40 text-xs font-semibold">AKUN</div>
+                                    @endif
+                                </div>
+                                <div class="p-2 flex flex-col gap-1 flex-1">
+                                    <p class="text-white text-[11px] sm:text-xs font-medium line-clamp-2 flex-1">{{ $a->judul }}</p>
+                                    <span class="text-white text-xs sm:text-sm font-semibold">Rp {{ number_format($a->harga, 0, ',', '.') }}</span>
+                                </div>
+                            </a>
+                            <x-favorite-button :action="route('favorites.akun.toggle', $a)" :active="in_array($a->id, $favoriteAkunIds, true)" class="absolute top-2 right-2 z-10 w-8 h-8" />
+                        </div>
                     @endforeach
 
                     @if (count($akun) === 0)
@@ -236,19 +239,22 @@
                     <div x-show="cat === '{{ $key }}'" class="space-y-4">
                         <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
                             @forelse ($paket->where('kategori', $key) as $p)
-                                <a href="{{ route('game.joki.show', ['slug' => $slug, 'kategori' => $key, 'paket' => $p->id]) }}" class="group rounded-lg overflow-hidden bg-[#1e2a44] shadow hover:shadow-lg transition duration-200 flex flex-col">
-                                    <div class="aspect-video overflow-hidden bg-[#2a3a5c]">
-                                        @if (!empty($game['gambar_url']))
-                                            <img src="{{ $game['gambar_url'] }}" alt="{{ $p->nama_paket }}" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
-                                        @else
-                                            <div class="w-full h-full flex items-center justify-center text-white/40 text-xs font-semibold">JOKI</div>
-                                        @endif
-                                    </div>
-                                    <div class="p-2 flex flex-col gap-1 flex-1">
-                                        <p class="text-white text-[11px] sm:text-xs font-medium line-clamp-2 flex-1">{{ $p->nama_paket }}</p>
-                                        <span class="text-white text-xs sm:text-sm font-semibold">Rp {{ number_format($p->harga, 0, ',', '.') }}</span>
-                                    </div>
-                                </a>
+                                <div class="relative group rounded-lg overflow-hidden bg-[#1e2a44] shadow hover:shadow-lg transition duration-200 flex flex-col">
+                                    <a href="{{ route('game.joki.show', ['slug' => $slug, 'kategori' => $key, 'paket' => $p->id]) }}" class="group flex flex-col flex-1">
+                                        <div class="aspect-video overflow-hidden bg-[#2a3a5c]">
+                                            @if (!empty($game['gambar_url']))
+                                                <img src="{{ $game['gambar_url'] }}" alt="{{ $p->nama_paket }}" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                                            @else
+                                                <div class="w-full h-full flex items-center justify-center text-white/40 text-xs font-semibold">JOKI</div>
+                                            @endif
+                                        </div>
+                                        <div class="p-2 flex flex-col gap-1 flex-1">
+                                            <p class="text-white text-[11px] sm:text-xs font-medium line-clamp-2 flex-1">{{ $p->nama_paket }}</p>
+                                            <span class="text-white text-xs sm:text-sm font-semibold">Rp {{ number_format($p->harga, 0, ',', '.') }}</span>
+                                        </div>
+                                    </a>
+                                    <x-favorite-button :action="route('favorites.joki.toggle', $p)" :active="in_array($p->id, $favoriteJokiIds, true)" class="absolute top-2 right-2 z-10 w-8 h-8" />
+                                </div>
                             @empty
                                 <div class="col-span-full rounded-lg border border-dashed border-gray-300 p-10 text-center text-sm text-gray-500">
                                     Belum ada paket {{ $label }} untuk {{ $game['name'] }}.

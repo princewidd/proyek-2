@@ -59,4 +59,9 @@ class User extends Authenticatable
     {
         return $this->hasMany(Chat::class, 'pelanggan_id');
     }
+
+    public function favorites()
+    {
+        return $this->hasMany(Favorite::class);
+    }
 }

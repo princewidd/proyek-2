@@ -29,6 +29,21 @@ class GameController extends Controller
         ];
     }
 
+    private function favoriteIds(Request $request, string $morphClass): array
+    {
+        $user = $request->user();
+
+        if ($user === null) {
+            return [];
+        }
+
+        return $user->favorites()
+            ->where('favoritable_type', $morphClass)
+            ->pluck('favoritable_id')
+            ->map(fn ($id): int => (int) $id)
+            ->all();
+    }
+
     public function index(Request $request)
     {
         $search = trim((string) $request->query('search'));
@@ -41,7 +56,7 @@ class GameController extends Controller
         return view('beranda', ['games' => $games, 'search' => $search]);
     }
 
-    public function show(string $slug)
+    public function show(Request $request, string $slug)
     {
         $game = Game::where('slug', $slug)->firstOrFail();
 
@@ -53,25 +68,30 @@ class GameController extends Controller
             'akun' => AkunGame::where('game', $name)->where('status', 'tersedia')->latest()->get(),
             'paket' => PaketJoki::where('game', $name)->latest()->get(),
             'kategorijoki' => PaketJoki::KATEGORI,
+            'favoriteAkunIds' => $this->favoriteIds($request, (new AkunGame)->getMorphClass()),
+            'favoriteJokiIds' => $this->favoriteIds($request, (new PaketJoki)->getMorphClass()),
         ]);
     }
 
-    public function showAkun(string $slug, string $akun)
+    public function showAkun(Request $request, string $slug, string $akun)
     {
         $game = Game::where('slug', $slug)->firstOrFail();
 
         $akunGame = AkunGame::where('game', $game->name)
             ->findOrFail((int) $akun);
 
+        $favoriteAkunIds = $this->favoriteIds($request, $akunGame->getMorphClass());
+
         return view('akun', array_merge([
             'game' => $game,
             'slug' => $slug,
             'akunGame' => $akunGame,
             'kategorijoki' => PaketJoki::KATEGORI,
+            'isFavorited' => in_array((int) $akunGame->id, $favoriteAkunIds, true),
         ], $this->sellerReviews()));
     }
 
-    public function showJoki(string $slug, ?string $kategori = null)
+    public function showJoki(Request $request, string $slug, ?string $kategori = null)
     {
         $game = Game::where('slug', $slug)->firstOrFail();
 
@@ -90,6 +110,7 @@ class GameController extends Controller
             'kategori' => $kategori,
             'labelKategori' => $kategori !== null ? PaketJoki::KATEGORI[$kategori] : null,
             'paket' => $paket,
+            'favoriteJokiIds' => $this->favoriteIds($request, (new PaketJoki)->getMorphClass()),
         ], $this->sellerReviews()));
     }
 }
