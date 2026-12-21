@@ -438,7 +438,12 @@
 
                                 <div class="flex-1 min-w-0">
                                     <p class="text-sm font-semibold text-white">{{ $listing->nama_paket }}</p>
-                                    <p class="text-xs text-white/60">Joki / {{ $listing->game }}</p>
+                                    <p class="text-xs text-white/60">
+                                        Joki / {{ $listing->game }}
+                                        @if ($listing->kategori)
+                                            / {{ \App\Models\PaketJoki::KATEGORI[$listing->kategori] ?? $listing->kategori }}
+                                        @endif
+                                    </p>
                                 </div>
 
                                 <div class="text-right">
