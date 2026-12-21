@@ -109,17 +109,17 @@
 
                     <!-- Foto 1 -->
                     <div class="w-full shrink-0">
-                        <img src="{{ asset('img/beranda/banner1.png') }}" alt="Promo 1" class="w-full h-auto block object-cover">
+                        <img src="{{ asset('img/beranda/banner1.webp') }}" alt="Promo 1" class="w-full h-auto block object-cover">
                     </div>
 
                     <!-- Foto 2 -->
                     <div class="w-full shrink-0">
-                        <img src="{{ asset('img/beranda/banner2.png') }}" alt="Promo 2" class="w-full h-auto block object-cover">
+                        <img src="{{ asset('img/beranda/banner2.webp') }}" alt="Promo 2" class="w-full h-auto block object-cover">
                     </div>
 
                     <!-- Foto 3 -->
                     <div class="w-full shrink-0">
-                        <img src="{{ asset('img/beranda/banner3.png') }}" alt="Promo 3" class="w-full h-auto block object-cover">
+                        <img src="{{ asset('img/beranda/banner3.webp') }}" alt="Promo 3" class="w-full h-auto block object-cover">
                     </div>
 
                 </div>
@@ -221,7 +221,7 @@
                             <button type="button" @click.prevent="cat = '{{ $key }}'"
                                     class="group rounded-lg overflow-hidden bg-[#1e2a44] shadow hover:shadow-lg transition duration-200 flex flex-col text-left">
                                 <div class="aspect-video overflow-hidden bg-[#2a3a5c]">
-                                    <img src="{{ asset('img/kategori-joki/' . $key . '.jpeg') }}" alt="{{ $label }}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                                    <img src="{{ asset('img/kategori-joki/' . $key . '.webp') }}" alt="{{ $label }}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
                                 </div>
                                 <div class="px-2 py-2">
                                     <span class="text-white text-xs sm:text-sm font-medium">{{ $label }}</span>
@@ -238,8 +238,8 @@
                             @forelse ($paket->where('kategori', $key) as $p)
                                 <a href="{{ route('game.joki.show', ['slug' => $slug, 'kategori' => $key, 'paket' => $p->id]) }}" class="group rounded-lg overflow-hidden bg-[#1e2a44] shadow hover:shadow-lg transition duration-200 flex flex-col">
                                     <div class="aspect-video overflow-hidden bg-[#2a3a5c]">
-                                        @if (!empty($game['img']))
-                                            <img src="{{ asset('img/beranda/' . $game['img']) }}" alt="{{ $p->nama_paket }}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                                        @if (!empty($game['gambar_url']))
+                                            <img src="{{ $game['gambar_url'] }}" alt="{{ $p->nama_paket }}" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
                                         @else
                                             <div class="w-full h-full flex items-center justify-center text-white/40 text-xs font-semibold">JOKI</div>
                                         @endif

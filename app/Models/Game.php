@@ -20,6 +20,12 @@ class Game extends Model
                 return asset('storage/'.$this->img);
             }
 
+            $webp = pathinfo($this->img, PATHINFO_FILENAME).'.webp';
+
+            if (is_file(public_path('img/beranda/'.$webp))) {
+                return asset('img/beranda/'.$webp);
+            }
+
             return asset('img/beranda/'.$this->img);
         });
     }

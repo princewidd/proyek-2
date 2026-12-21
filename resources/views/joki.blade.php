@@ -86,13 +86,13 @@
                 <div class="flex transition-transform duration-700 ease-in-out"
                     :style="'transform: translateX(-' + (activeSlide * 100) + '%);'">
                     <div class="w-full shrink-0">
-                        <img src="{{ asset('img/beranda/banner1.png') }}" alt="Promo 1" class="w-full h-auto block object-cover">
+                        <img src="{{ asset('img/beranda/banner1.webp') }}" alt="Promo 1" class="w-full h-auto block object-cover">
                     </div>
                     <div class="w-full shrink-0">
-                        <img src="{{ asset('img/beranda/banner2.png') }}" alt="Promo 2" class="w-full h-auto block object-cover">
+                        <img src="{{ asset('img/beranda/banner2.webp') }}" alt="Promo 2" class="w-full h-auto block object-cover">
                     </div>
                     <div class="w-full shrink-0">
-                        <img src="{{ asset('img/beranda/banner3.png') }}" alt="Promo 3" class="w-full h-auto block object-cover">
+                        <img src="{{ asset('img/beranda/banner3.webp') }}" alt="Promo 3" class="w-full h-auto block object-cover">
                     </div>
                 </div>
 
